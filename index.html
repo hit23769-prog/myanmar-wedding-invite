@@ -49,7 +49,6 @@
       box-shadow: 0 10px 30px rgba(161, 98, 7, 0.12);
     }
 
-    /* Host & Monitor Switch Bar (Hidden on Guest Side) */
     .switch-bar {
       display: none;
       align-items: center;
@@ -60,17 +59,9 @@
       border-bottom: 1.5px solid var(--border);
       flex-wrap: wrap;
     }
-    .switch-bar.active {
-      display: flex;
-    }
-    .switch-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .switch-bar.active { display: flex; }
+    .switch-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Top Language & Music Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -105,10 +96,7 @@
       color: var(--ink);
       line-height: 1.3;
     }
-    .lang-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
+    .lang-btn.active { background: var(--primary); color: #fff; }
 
     .view-panel { display: none; padding: 14px; }
     .view-panel.active { display: block; }
@@ -116,7 +104,6 @@
     .guest-section { display: none; }
     .guest-section.active { display: block; }
 
-    /* Cover Card */
     .cover-card {
       position: relative;
       border-radius: 20px;
@@ -175,7 +162,6 @@
     .cover-venue { font-size: 13px; color: #fef9c3; margin-top: 8px; font-weight: 600; line-height: 1.55; }
     .cover-date { font-size: 12.5px; color: #fffbeb; margin-top: 4px; line-height: 1.55; }
 
-    /* Invitation Card */
     .formal-card {
       margin-top: 16px;
       background: linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%);
@@ -218,13 +204,8 @@
       line-height: 1.65;
       border-bottom: 1px solid rgba(253, 224, 71, 0.35);
     }
-    .meta-label {
-      width: 34%;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
+    .meta-label { width: 34%; font-weight: 800; color: var(--primary-dark); }
 
-    /* Cards & Form Controls */
     .card {
       background: var(--white);
       border: 1.5px solid var(--border);
@@ -389,13 +370,11 @@
   <audio id="bgMusic" preload="metadata"></audio>
 
   <div class="shell">
-    <!-- Host & Monitor မှာသာ မြင်ရမည့် Side Switch Bar (Guest မှာ လုံးဝမပါ) -->
     <div id="roleSwitchBar" class="switch-bar">
       <div class="switch-group" id="switchButtons"></div>
       <span id="currentRolePill" style="font-size:11.5px;font-weight:800;color:var(--primary-dark);"></span>
     </div>
 
-    <!-- ဘာသာပြောင်း + Music ဖွင့်/ပိတ် Bar -->
     <header class="topbar">
       <div class="lang-pill">
         <button type="button" class="lang-btn active" id="btnMy">မြန်မာ</button>
@@ -635,7 +614,8 @@
 
   <script>
     const FREE_LIMIT = 30;
-    const STORAGE_KEY = "mm_wedding_app_v9";
+    const STORAGE_KEY = "mm_wedding_app_stable";
+    const META_KEY = "mm_wedding_app_meta";
     const DEFAULT_PHOTO_1 = "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80";
     const DEFAULT_PHOTO_2 = "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80";
     const DEFAULT_QR = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456";
@@ -643,22 +623,13 @@
     const FORMATS_52 = Array.from({ length: 52 }, (_, idx) => {
       const n = idx + 1;
       const borders = [
-        "2px solid var(--primary)",
-        "3px solid #eab308",
-        "1.5px solid #e5e7eb",
-        "2px dashed #eab308",
-        "2px solid #ca8a04",
-        "3px double #b45309",
-        "2px dotted #eab308",
-        "3px ridge #eab308",
-        "4px groove #eab308"
+        "2px solid var(--primary)", "3px solid #eab308", "1.5px solid #e5e7eb",
+        "2px dashed #eab308", "2px solid #ca8a04", "3px double #b45309",
+        "2px dotted #eab308", "3px ridge #eab308", "4px groove #eab308"
       ];
       const outlines = [
-        "3px double var(--border)",
-        "2px solid #fef08a",
-        "none",
-        "2px dashed #fde68a",
-        "3px dotted #fde047"
+        "3px double var(--border)", "2px solid #fef08a", "none",
+        "2px dashed #fde68a", "3px dotted #fde047"
       ];
       const bgs = [
         "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)",
@@ -754,7 +725,7 @@
         saveHost: "သိမ်းဆည်းမည်",
         viewGuestNow: "Guest မြင်ကွင်း ကြည့်မည်",
         hLblFormat50: "ဖိတ်ကြားလွှာ ရွေးချယ်စရာ (၅၂ မျိုး)",
-        hLblMusicFile: "ဖုန်း/စက်ထဲမှ Music File ရွေးရန် (ဖုန်းထဲ Save ပြီးသား MP3 ဖိုင်ရွေးပါ)",
+        hLblMusicFile: "ဖုန်း/စက်ထဲမှ Music File ရွေးရန်",
         hLblInviteLine: "ဖိတ်ခေါ်စာသား",
         hLblCoverPhoto: "ဖိတ်စာ ရှေ့မျက်နှာဖုံး ဓာတ်ပုံ",
         hLblVenuePhotos: "နေရာ (Venue) ဓာတ်ပုံ ၂ ပုံ",
@@ -809,7 +780,7 @@
         saveHost: "Save Changes",
         viewGuestNow: "Preview Guest View",
         hLblFormat50: "Select Invitation Style (52 Options)",
-        hLblMusicFile: "Choose Music File from Device (Use local downloaded MP3)",
+        hLblMusicFile: "Choose Music File from Device",
         hLblInviteLine: "Invitation Message",
         hLblCoverPhoto: "Cover Photo",
         hLblVenuePhotos: "Venue Couple Photos (2 Images)",
@@ -848,13 +819,24 @@
     };
 
     function loadState() {
+      const base = structuredClone(DEFAULT_STATE);
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
+        const rawMain = localStorage.getItem(STORAGE_KEY);
+        if (rawMain) Object.assign(base, JSON.parse(rawMain));
+      } catch {}
+      try {
+        const rawMeta = localStorage.getItem(META_KEY);
+        if (rawMeta) {
+          const meta = JSON.parse(rawMeta);
+          if (Array.isArray(meta.guests)) base.guests = meta.guests;
+          if (typeof meta.pricePerExtra === "number") base.pricePerExtra = meta.pricePerExtra;
+          if (typeof meta.format50Id === "number") base.format50Id = meta.format50Id;
+          if (typeof meta.showSchedule === "boolean") base.showSchedule = meta.showSchedule;
+          if (typeof meta.primaryColor === "string") base.primaryColor = meta.primaryColor;
+          if (typeof meta.font === "string") base.font = meta.font;
+        }
+      } catch {}
+      return base;
     }
 
     let state = loadState();
@@ -871,13 +853,24 @@
     }
 
     function saveState() {
+      // Monitor & Host အတွက် အရေးကြီးဆုံး meta ဒေတာကို သီးခြားအမြဲသိမ်းမည်
+      try {
+        localStorage.setItem(META_KEY, JSON.stringify({
+          guests: state.guests,
+          pricePerExtra: Number(state.pricePerExtra) || 0,
+          format50Id: Number(state.format50Id) || 1,
+          showSchedule: Boolean(state.showSchedule),
+          primaryColor: state.primaryColor,
+          font: state.font
+        }));
+      } catch {}
+
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
-        // ဓာတ်ပုံ/Music ဖိုင်ကြီးလျှင် musicDataUrl နှင့် data:image ကြီးများကို ဖယ်ပြီး ကျန်ဒေတာများ သိမ်းမည်
         const slim = Object.assign({}, state, { musicDataUrl: "" });
         ["coverPhoto", "venuePhoto1", "venuePhoto2", "giftPhoto1", "giftPhoto2", "qrPhoto"].forEach(k => {
-          if (typeof slim[k] === "string" && slim[k].length > 200000) {
+          if (typeof slim[k] === "string" && slim[k].length > 150000) {
             slim[k] = DEFAULT_PHOTO_1;
           }
         });
@@ -1063,7 +1056,7 @@
 
       document.getElementById("musicStatusText").textContent = state.musicName
         ? (lang === "my" ? `ရွေးထားသော Music: ${state.musicName}` : `Selected Music: ${state.musicName}`)
-        : (lang === "my" ? "ဖုန်းထဲမှ MP3 / Audio ဖိုင်တစ်ခု ရွေးချယ်ပါ။ (Cloud/Error ဖိုင်မဟုတ်ဘဲ ဖုန်းထဲရှိ ဖိုင်ရွေးပါ)" : "Choose a local MP3/Audio file from device.");
+        : (lang === "my" ? "ဖုန်းထဲမှ MP3 / Audio ဖိုင်တစ်ခု ရွေးချယ်ပါ။" : "Choose an audio file from your device.");
 
       document.getElementById("inInviteLine").value = pick(state.inviteLineMy, state.inviteLineEn);
       document.getElementById("inCoverPhoto").value = state.coverPhoto;
@@ -1210,8 +1203,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const audio = document.getElementById("bgMusic");
-      const objectUrl = URL.createObjectURL(file);
-      audio.src = objectUrl;
+      audio.src = URL.createObjectURL(file);
       state.musicName = file.name;
 
       if (file.size <= 2.5 * 1024 * 1024) {
@@ -1242,7 +1234,7 @@
         audio.play().then(() => {
           btn.textContent = "❚❚ Playing";
         }).catch(() => {
-          alert(lang === "my" ? "Music ဖိုင်ကို ဖွင့်၍မရပါ။ ဖုန်းထဲမှာ Download ပြီးသား MP3 ဖိုင်ကို ပြန်ရွေးပါ။" : "Unable to play audio. Please select a downloaded local MP3 file.");
+          alert(lang === "my" ? "Music ဖိုင်ကို ဖွင့်၍မရပါ။" : "Unable to play audio.");
         });
       } else {
         audio.pause();
@@ -1345,12 +1337,7 @@
       const tVal = document.getElementById("newSchedTime").value.trim();
       const titleVal = document.getElementById("newSchedTitle").value.trim();
       if (!tVal || !titleVal) return;
-      state.schedules.push({
-        timeMy: tVal,
-        timeEn: tVal,
-        titleMy: titleVal,
-        titleEn: titleVal
-      });
+      state.schedules.push({ timeMy: tVal, timeEn: tVal, titleMy: titleVal, titleEn: titleVal });
       document.getElementById("newSchedTime").value = "";
       document.getElementById("newSchedTitle").value = "";
       saveState();
@@ -1360,11 +1347,7 @@
     document.getElementById("btnAddGuest").onclick = () => {
       const gVal = document.getElementById("newGuestName").value.trim();
       if (!gVal) return;
-      state.guests.push({
-        code: "g" + Date.now().toString(36),
-        nameMy: gVal,
-        nameEn: gVal
-      });
+      state.guests.push({ code: "g" + Date.now().toString(36), nameMy: gVal, nameEn: gVal });
       document.getElementById("newGuestName").value = "";
       saveState();
       renderAll();
