@@ -28,7 +28,7 @@
       background: linear-gradient(180deg, var(--bg) 0%, var(--white) 50%, var(--soft) 100%);
       color: var(--ink);
       min-height: 100vh;
-      padding-bottom: 88px;
+      padding-bottom: 92px;
     }
 
     .shell {
@@ -46,9 +46,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      gap: 6px;
+      padding: 9px 12px;
       background: rgba(255, 255, 255, 0.96);
       border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .lang-pill {
@@ -61,9 +63,9 @@
     .lang-btn {
       border: none;
       background: transparent;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -71,14 +73,18 @@
     }
     .lang-btn.active { background: var(--primary); color: #fff; }
 
-    .role-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .mini-btn, select.side-switch {
+      border: 1.5px solid var(--primary);
       background: var(--soft);
       color: var(--primary-dark);
-      border: 1px solid var(--primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
     }
 
     .view-panel { display: none; padding: 14px; }
@@ -93,7 +99,7 @@
       border-radius: 20px;
       overflow: hidden;
       border: 2.5px solid var(--primary);
-      min-height: 400px;
+      min-height: 395px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -143,6 +149,28 @@
     .guest-prefix { font-size: 11px; color: var(--muted); font-weight: 600; }
     .guest-display { font-size: 16px; font-weight: 800; margin-top: 2px; }
     .cover-venue { font-size: 12.5px; color: #fef9c3; margin-top: 6px; font-weight: 600; }
+
+    /* Quick Editor Drawer on First Page */
+    .quick-edit-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+    .quick-edit-box {
+      display: none;
+      margin-top: 10px;
+      background: #fffef9;
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .quick-edit-box.open { display: block; }
 
     /* Invitation Card */
     .formal-card {
@@ -204,14 +232,14 @@
       color: var(--primary-dark);
       margin: 8px 0 3px;
     }
-    input, textarea, select {
+    input, textarea, select.form-select {
       width: 100%;
       border: 1.5px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
       font-family: inherit;
       font-size: 13px;
-      background: #fffef9;
+      background: #ffffff;
       color: var(--ink);
     }
     .btn {
@@ -240,7 +268,7 @@
     }
     .couple-gallery img {
       width: 100%;
-      height: 150px;
+      height: 155px;
       object-fit: cover;
       border-radius: 12px;
       border: 1.5px solid var(--border);
@@ -337,16 +365,26 @@
   </style>
 </head>
 <body>
+  <audio id="bgMusic" src="wedding-music.mp3" loop></audio>
+
   <div class="shell">
     <header class="topbar">
       <div class="lang-pill">
         <button type="button" class="lang-btn active" id="btnMy">မြန်မာ</button>
         <button type="button" class="lang-btn" id="btnEn">EN</button>
       </div>
-      <span class="role-badge" id="roleBadge">ဧည့်သည်မြင်ကွင်း</span>
+
+      <div class="top-actions">
+        <button type="button" class="mini-btn" id="btnMusic">♪ Music</button>
+        <select id="sideSwitcher" class="side-switch" aria-label="Side View">
+          <option value="guest">Guest Side</option>
+          <option value="host">Host Side</option>
+          <option value="monitor">Monitor Side</option>
+        </select>
+      </div>
     </header>
 
-    <!-- ================= 1. GUEST SIDE (လက်ခံသူဘက်) ================= -->
+    <!-- ================= 1. GUEST SIDE (ပထမစာမျက်နှာ + တိုက်ရိုက်ပြင်ဆင်ခလုတ်) ================= -->
     <main id="panel-guest" class="view-panel active">
       <section id="gsec-invite" class="guest-section active">
         <div class="cover-card">
@@ -360,6 +398,41 @@
             </div>
             <div class="cover-venue" id="vCoverVenue"></div>
             <div style="font-size:12px;color:#fffbeb;margin-top:3px;" id="vCoverDate"></div>
+          </div>
+        </div>
+
+        <!-- ပထမစာမျက်နှာမှာ ချက်ချင်းပြန်ပြင်နိုင်တဲ့ Panel -->
+        <div class="quick-edit-bar">
+          <span style="font-size:12.5px;font-weight:700;color:var(--primary-dark);">ပထမစာမျက်နှာ အချက်အလက် ပြင်ရန်</span>
+          <button type="button" class="btn btn-gold" id="btnToggleQuickEdit">ပြင်ဆင်မည်</button>
+        </div>
+
+        <div class="quick-edit-box" id="quickEditBox">
+          <label class="field-label">ဖိတ်ခံရမယ့်သူ နာမည် (ပထမစာမျက်နှာ)</label>
+          <input id="qGuestName" type="text" />
+
+          <label class="field-label">ကျင်းပမယ့် နေရာ</label>
+          <input id="qVenue" type="text" />
+
+          <label class="field-label">မင်္ဂလာနေ့ရက် / အချိန်</label>
+          <input id="qDate" type="text" />
+
+          <label class="field-label">သတို့သား & သတို့သမီး နာမည်</label>
+          <input id="qCouple" type="text" />
+
+          <label class="field-label">ဓာတ်ပုံ ပြောင်းရန် (ဖိုင်ရွေးပါ သို့မဟုတ် Link ထည့်ပါ)</label>
+          <input id="qPhotoUrl" type="text" />
+          <input id="qPhotoFile" type="file" accept="image/*" style="margin-top:6px;" />
+
+          <label class="field-label">ဖိတ်စာ Format (၂၀ မျိုး)</label>
+          <select id="qFormat" class="form-select"></select>
+
+          <label class="field-label">Theme Color</label>
+          <input id="qColor" type="color" style="height:36px;padding:2px;" />
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-gold" id="btnSaveQuickEdit" style="flex:1;">သိမ်းဆည်းမည်</button>
+            <button type="button" class="btn btn-soft" id="btnCloseQuickEdit">ပိတ်မည်</button>
           </div>
         </div>
 
@@ -434,27 +507,24 @@
       </section>
     </main>
 
-    <!-- ================= 2. HOST SIDE (ဖိတ်စာပေးသူဘက်: ?view=host) ================= -->
+    <!-- ================= 2. HOST SIDE ================= -->
     <main id="panel-host" class="view-panel">
       <div class="card">
-        <div class="card-title">ဖိတ်စာ Format (၂၀ မျိုး) နှင့် စာသားပြင်ဆင်ရန်</div>
+        <div class="card-title">ဖိတ်စာ Format (၂၀ မျိုး) နှင့် အချက်အလက်ပြင်ဆင်ရန်</div>
         <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-soft" id="btnPreviewGuest">ဧည့်သည်မြင်ကွင်း ကြည့်ရန်</button>
           <button type="button" class="btn btn-gold" id="btnSaveHost">သိမ်းဆည်းမည်</button>
         </div>
 
         <label class="field-label">ဖိတ်ကြားလွှာ Format ရွေးရန် (၂၀ မျိုး)</label>
-        <select id="inFormatId"></select>
+        <select id="inFormatId" class="form-select"></select>
 
-        <label class="field-label">ဖိတ်ကြားလွှာ ဖိတ်ခေါ်စာသား (စိတ်ကြိုက်ပြင်နိုင်သည်)</label>
+        <label class="field-label">ဖိတ်ခေါ်စာသား (စိတ်ကြိုက်ပြင်နိုင်သည်)</label>
         <textarea id="inInviteLine" rows="2"></textarea>
 
-        <label class="field-label">သတို့သား/သတို့သမီး ဓာတ်ပုံ Link (သို့မဟုတ် ဖိုင်ရွေးရန်)</label>
-        <input id="inCoverPhoto" type="text" placeholder="https://... သို့မဟုတ် အောက်မှ ဖိုင်ရွေးပါ" />
+        <label class="field-label">ဓာတ်ပုံ Link (သို့မဟုတ် ဖိုင်ရွေးရန်)</label>
+        <input id="inCoverPhoto" type="text" />
         <input id="inCoverPhotoFile" type="file" accept="image/*" style="margin-top:6px;" />
-
-        <label class="field-label">ရှေ့မျက်နှာဖုံး ဖိတ်ခံရမယ့်သူ ကြိုဆိုစာ</label>
-        <input id="inGuestPrefix" type="text" />
 
         <label class="field-label">ပုံမှန်ဖွင့်ချိန် ပြမည့် ဧည့်သည်နာမည်</label>
         <input id="inDefaultGuest" type="text" />
@@ -477,7 +547,7 @@
         <input id="inMetaDate" type="text" />
         <label class="field-label">မင်္ဂလာအချိန်</label>
         <input id="inMetaTime" type="text" />
-        <label class="field-label">ကျင်းပမယ့်နေရာ (အသေးစိတ်)</label>
+        <label class="field-label">ကျင်းပမယ့်နေရာ</label>
         <textarea id="inMetaPlace" rows="2"></textarea>
         <label class="field-label">Google Maps Link</label>
         <input id="inMapUrl" type="text" />
@@ -491,9 +561,9 @@
         </label>
         <div id="hostScheduleList"></div>
         <label class="field-label">အချိန်အသစ်</label>
-        <input id="newSchedTime" type="text" placeholder="ဥပမာ - နံနက် (၉:၀၀) နာရီ" />
+        <input id="newSchedTime" type="text" />
         <label class="field-label">အစီအစဉ် ခေါင်းစဉ်</label>
-        <input id="newSchedTitle" type="text" placeholder="ဥပမာ - မင်္ဂလာဧည့်ခံပွဲ" />
+        <input id="newSchedTitle" type="text" />
         <button type="button" class="btn btn-gold" id="btnAddSched" style="margin-top:8px;width:100%;">အစီအစဉ် ထပ်ထည့်မည်</button>
       </div>
 
@@ -501,7 +571,7 @@
         <div class="card-title">ဧည့်သည်စာရင်း (၃၀ အထိ Free / ၃၀ ကျော် Paid)</div>
         <div id="hostBillingSummary"></div>
         <label class="field-label">ဖိတ်ခံရမယ့်သူ နာမည်</label>
-        <input id="newGuestName" type="text" placeholder="ဥပမာ - ဦးကျော်ကျော် နှင့် မိသားစု" />
+        <input id="newGuestName" type="text" />
         <button type="button" class="btn btn-gold" id="btnAddGuest" style="margin-top:8px;width:100%;">ဧည့်သည်ထည့်ပြီး Private Link ထုတ်မည်</button>
         <div id="hostGuestList" style="margin-top:8px;"></div>
       </div>
@@ -511,7 +581,7 @@
         <label class="field-label">အဓိကအရောင် (Yellow / Custom)</label>
         <input id="inPrimaryColor" type="color" style="height:38px;padding:2px;" />
         <label class="field-label">Font ရွေးရန်</label>
-        <select id="inFont">
+        <select id="inFont" class="form-select">
           <option value="'Noto Serif Myanmar', 'Noto Sans Myanmar', serif">Noto Serif Myanmar (ဖိတ်စာဟန်)</option>
           <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar</option>
           <option value="'Padauk', sans-serif">Padauk</option>
@@ -525,7 +595,7 @@
       </div>
     </main>
 
-    <!-- ================= 3. MONITOR SIDE (ဖန်တီးသူဘက်: ?view=monitor) ================= -->
+    <!-- ================= 3. MONITOR SIDE ================= -->
     <main id="panel-monitor" class="view-panel">
       <div class="card">
         <div class="card-title">ဖန်တီးသူ Monitoring Dashboard</div>
@@ -548,15 +618,6 @@
         <input id="inPricePerExtra" type="number" min="0" step="100" />
         <button type="button" class="btn btn-gold" id="btnSaveRate" style="margin-top:8px;">နှုန်းထား သိမ်းဆည်းမည်</button>
       </div>
-
-      <div class="card">
-        <div class="card-title">Side ၃ ခု အမြန်ကူးပြောင်းရန်</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="btn btn-soft" href="?view=monitor">Monitor Side</a>
-          <a class="btn btn-soft" href="?view=host">Host Side</a>
-          <a class="btn btn-gold" href="?">Guest Side</a>
-        </div>
-      </div>
     </main>
   </div>
 
@@ -569,29 +630,29 @@
 
   <script>
     const FREE_LIMIT = 30;
-    const STORAGE_KEY = "mm_wedding_app_v4";
+    const STORAGE_KEY = "mm_wedding_app_v5";
 
     const INVITE_FORMATS = [
-      { id: 1,  name: "01. မြန်မာရိုးရာ ဂန္ထဝင်ဘောင်", border: "2px solid var(--primary)", outline: "3px double var(--border)", radius: "18px", bg: "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)", align: "center" },
-      { id: 2,  name: "02. ရွှေဝါရောင် တော်ဝင်ဘောင်", border: "3px solid #eab308", outline: "2px solid #fef08a", radius: "20px", bg: "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)", align: "center" },
-      { id: 3,  name: "03. အဖြူကြည် ရိုးရှင်းဖိတ်စာ", border: "1.5px solid #e5e7eb", outline: "none", radius: "16px", bg: "#ffffff", align: "center" },
-      { id: 4,  name: "04. ရွှေမှုန် နုနုလွင်လွင်", border: "2px dashed #eab308", outline: "none", radius: "18px", bg: "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)", align: "center" },
-      { id: 5,  name: "05. အနားသတ် နှစ်ထပ်ဖိတ်စာ", border: "2px solid #ca8a04", outline: "4px double #fde047", radius: "14px", bg: "#fffef9", align: "center" },
-      { id: 6,  name: "06. ခေတ်မီ Minimalist Card", border: "1.5px solid var(--primary)", outline: "none", radius: "24px", bg: "#ffffff", align: "center" },
-      { id: 7,  name: "07. ကြည်လင် ဝါနုရောင် Card", border: "2px solid #facc15", outline: "none", radius: "18px", bg: "#fefce8", align: "center" },
-      { id: 8,  name: "08. ရွှေရောင် အလင်းတန်း", border: "2.5px solid #eab308", outline: "none", radius: "20px", bg: "radial-gradient(circle at top, #fef9c3 0%, #ffffff 70%)", align: "center" },
-      { id: 9,  name: "09. သား/သမီး ဂုဏ်ပြုဟန်", border: "2px solid #b45309", outline: "2px dashed #fde68a", radius: "16px", bg: "#fffdf7", align: "center" },
-      { id: 10, name: "10. ဖိတ်စာစာအုပ်ပုံစံ", border: "3px ridge #eab308", outline: "none", radius: "12px", bg: "#fffef5", align: "center" },
-      { id: 11, name: "11. ကြည်နူးဖွယ် ဧည့်ခံပွဲ", border: "2px solid #eab308", outline: "3px dotted #fde047", radius: "18px", bg: "#ffffff", align: "center" },
-      { id: 12, name: "12. မင်္ဂလာ မော်ကွန်းဟန်", border: "2px solid #7f1d1d", outline: "2px solid #fde047", radius: "16px", bg: "#fffef9", align: "center" },
-      { id: 13, name: "13. ချစ်ခင်စွာ ဖိတ်ကြားဟန်", border: "2px solid #f59e0b", outline: "none", radius: "22px", bg: "linear-gradient(180deg, #ffffff 0%, #fefce8 100%)", align: "center" },
-      { id: 14, name: "14. ရွှေပြားလွှာ ပုံစံ", border: "2.5px solid #ca8a04", outline: "none", radius: "10px", bg: "#fefce8", align: "center" },
-      { id: 15, name: "15. ပန်းချီကား ဘောင်ဟန်", border: "4px groove #eab308", outline: "none", radius: "14px", bg: "#ffffff", align: "center" },
-      { id: 16, name: "16. အေးချမ်း ဖြူစင်ဟန်", border: "1.5px solid #eab308", outline: "none", radius: "20px", bg: "#fffef7", align: "center" },
-      { id: 17, name: "17. မင်္ဂလာ အခမ်းအနားဟန်", border: "2px solid #eab308", outline: "2px solid #fef08a", radius: "16px", bg: "#ffffff", align: "center" },
-      { id: 18, name: "18. ကြည်နူးပျော်ရွှင် ဘောင်", border: "2px dashed #ca8a04", outline: "none", radius: "20px", bg: "#fefce8", align: "center" },
-      { id: 19, name: "19. ရွှေနန်းတော် ဘောင်ဟန်", border: "3px double #b45309", outline: "none", radius: "16px", bg: "#fffdf7", align: "center" },
-      { id: 20, name: "20. ဂန္ထဝင် အစဉ်အလာဟန်", border: "2px solid #eab308", outline: "3px double #fde047", radius: "18px", bg: "#ffffff", align: "center" }
+      { id: 1,  name: "01. မြန်မာရိုးရာ ဂန္ထဝင်ဘောင်", border: "2px solid var(--primary)", outline: "3px double var(--border)", radius: "18px", bg: "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)" },
+      { id: 2,  name: "02. ရွှေဝါရောင် တော်ဝင်ဘောင်", border: "3px solid #eab308", outline: "2px solid #fef08a", radius: "20px", bg: "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)" },
+      { id: 3,  name: "03. အဖြူကြည် ရိုးရှင်းဖိတ်စာ", border: "1.5px solid #e5e7eb", outline: "none", radius: "16px", bg: "#ffffff" },
+      { id: 4,  name: "04. ရွှေမှုန် နုနုလွင်လွင်", border: "2px dashed #eab308", outline: "none", radius: "18px", bg: "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)" },
+      { id: 5,  name: "05. အနားသတ် နှစ်ထပ်ဖိတ်စာ", border: "2px solid #ca8a04", outline: "4px double #fde047", radius: "14px", bg: "#fffef9" },
+      { id: 6,  name: "06. ခေတ်မီ Minimalist Card", border: "1.5px solid var(--primary)", outline: "none", radius: "24px", bg: "#ffffff" },
+      { id: 7,  name: "07. ကြည်လင် ဝါနုရောင် Card", border: "2px solid #facc15", outline: "none", radius: "18px", bg: "#fefce8" },
+      { id: 8,  name: "08. ရွှေရောင် အလင်းတန်း", border: "2.5px solid #eab308", outline: "none", radius: "20px", bg: "radial-gradient(circle at top, #fef9c3 0%, #ffffff 70%)" },
+      { id: 9,  name: "09. သား/သမီး ဂုဏ်ပြုဟန်", border: "2px solid #b45309", outline: "2px dashed #fde68a", radius: "16px", bg: "#fffdf7" },
+      { id: 10, name: "10. ဖိတ်စာစာအုပ်ပုံစံ", border: "3px ridge #eab308", outline: "none", radius: "12px", bg: "#fffef5" },
+      { id: 11, name: "11. ကြည်နူးဖွယ် ဧည့်ခံပွဲ", border: "2px solid #eab308", outline: "3px dotted #fde047", radius: "18px", bg: "#ffffff" },
+      { id: 12, name: "12. မင်္ဂလာ မော်ကွန်းဟန်", border: "2px solid #7f1d1d", outline: "2px solid #fde047", radius: "16px", bg: "#fffef9" },
+      { id: 13, name: "13. ချစ်ခင်စွာ ဖိတ်ကြားဟန်", border: "2px solid #f59e0b", outline: "none", radius: "22px", bg: "linear-gradient(180deg, #ffffff 0%, #fefce8 100%)" },
+      { id: 14, name: "14. ရွှေပြားလွှာ ပုံစံ", border: "2.5px solid #ca8a04", outline: "none", radius: "10px", bg: "#fefce8" },
+      { id: 15, name: "15. ပန်းချီကား ဘောင်ဟန်", border: "4px groove #eab308", outline: "none", radius: "14px", bg: "#ffffff" },
+      { id: 16, name: "16. အေးချမ်း ဖြူစင်ဟန်", border: "1.5px solid #eab308", outline: "none", radius: "20px", bg: "#fffef7" },
+      { id: 17, name: "17. မင်္ဂလာ အခမ်းအနားဟန်", border: "2px solid #eab308", outline: "2px solid #fef08a", radius: "16px", bg: "#ffffff" },
+      { id: 18, name: "18. ကြည်နူးပျော်ရွှင် ဘောင်", border: "2px dashed #ca8a04", outline: "none", radius: "20px", bg: "#fefce8" },
+      { id: 19, name: "19. ရွှေနန်းတော် ဘောင်ဟန်", border: "3px double #b45309", outline: "none", radius: "16px", bg: "#fffdf7" },
+      { id: 20, name: "20. ဂန္ထဝင် အစဉ်အလာဟန်", border: "2px solid #eab308", outline: "3px double #fde047", radius: "18px", bg: "#ffffff" }
     ];
 
     const DEFAULT_STATE = {
@@ -641,9 +702,14 @@
     let state = loadState();
     let lang = "my";
     const params = new URLSearchParams(window.location.search);
-    const viewMode = params.get("view") || "guest";
+    let viewMode = params.get("view") || "guest";
     const guestParam = params.get("g");
     const directName = params.get("to");
+
+    function pickText(myVal, enVal) {
+      if (lang === "my") return myVal || enVal || "";
+      return enVal || myVal || "";
+    }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -652,7 +718,6 @@
     function applyFormatAndTheme() {
       document.documentElement.style.setProperty("--primary", state.primaryColor);
       document.documentElement.style.setProperty("--font-main", state.font);
-
       const fmt = INVITE_FORMATS.find(f => f.id === Number(state.formatId)) || INVITE_FORMATS[0];
       const card = document.getElementById("formalCard");
       card.style.border = fmt.border;
@@ -660,7 +725,6 @@
       card.style.outlineOffset = fmt.outline === "none" ? "0" : "-7px";
       card.style.borderRadius = fmt.radius;
       card.style.background = fmt.bg;
-      card.style.textAlign = fmt.align;
     }
 
     function calcBilling() {
@@ -668,6 +732,17 @@
       const extra = Math.max(0, total - FREE_LIMIT);
       const due = extra * Number(state.pricePerExtra || 0);
       return { total, extra, due };
+    }
+
+    function populateFormatSelect(selectEl) {
+      selectEl.innerHTML = "";
+      INVITE_FORMATS.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.name;
+        if (f.id === Number(state.formatId)) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
     }
 
     function renderGuestView() {
@@ -678,26 +753,26 @@
       document.getElementById("venuePhoto1").src = state.coverPhoto;
       document.getElementById("giftPhoto1").src = state.coverPhoto;
 
-      document.getElementById("vCoverTag").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Reception Invitation";
+      document.getElementById("vCoverTag").textContent = pickText("မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ", "Wedding Reception Invitation");
       document.getElementById("vCoverCouple").textContent = state.groomName + " & " + state.brideName;
-      document.getElementById("vGuestPrefix").textContent = lang === "my" ? state.guestPrefixMy : state.guestPrefixEn;
+      document.getElementById("vGuestPrefix").textContent = pickText(state.guestPrefixMy, state.guestPrefixEn);
       document.getElementById("vGuestName").textContent = guestDisplay;
       document.getElementById("vCoverVenue").textContent = state.metaPlace.split("\n")[0];
       document.getElementById("vCoverDate").textContent = state.metaDate.replace(/\n/g, " ");
 
-      document.getElementById("vFormalTitle").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Invitation";
+      document.getElementById("vFormalTitle").textContent = pickText("မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ", "Wedding Invitation");
       document.getElementById("vGroomParents").textContent = state.groomParents;
       document.getElementById("vGroomName").textContent = state.groomName;
       document.getElementById("vGroomCred").textContent = state.groomCred;
-      document.getElementById("vAndText").textContent = lang === "my" ? "နှင့်" : "&";
+      document.getElementById("vAndText").textContent = pickText("နှင့်", "&");
       document.getElementById("vBrideParents").textContent = state.brideParents;
       document.getElementById("vBrideName").textContent = state.brideName;
       document.getElementById("vBrideCred").textContent = state.brideCred;
-      document.getElementById("vInviteLine").textContent = lang === "my" ? state.inviteLineMy : state.inviteLineEn;
+      document.getElementById("vInviteLine").textContent = pickText(state.inviteLineMy, state.inviteLineEn);
 
-      document.getElementById("lblDate").textContent = lang === "my" ? "မင်္ဂလာနေ့ရက်" : "Date";
-      document.getElementById("lblTime").textContent = lang === "my" ? "မင်္ဂလာအချိန်" : "Time";
-      document.getElementById("lblPlace").textContent = lang === "my" ? "မင်္ဂလာနေရာ" : "Venue";
+      document.getElementById("lblDate").textContent = pickText("မင်္ဂလာနေ့ရက်", "Date");
+      document.getElementById("lblTime").textContent = pickText("မင်္ဂလာအချိန်", "Time");
+      document.getElementById("lblPlace").textContent = pickText("မင်္ဂလာနေရာ", "Venue");
       document.getElementById("vMetaDate").textContent = state.metaDate;
       document.getElementById("vMetaTime").textContent = state.metaTime;
       document.getElementById("vMetaPlace").textContent = state.metaPlace;
@@ -706,6 +781,15 @@
       document.getElementById("vMapBtn").href = state.mapUrl || "#";
       document.getElementById("vQrName").textContent = state.qrName;
       document.getElementById("vQrPhone").textContent = state.qrPhone;
+
+      // Sync quick edit fields
+      document.getElementById("qGuestName").value = guestDisplay;
+      document.getElementById("qVenue").value = state.metaPlace;
+      document.getElementById("qDate").value = state.metaDate;
+      document.getElementById("qCouple").value = state.groomName + " & " + state.brideName;
+      document.getElementById("qPhotoUrl").value = state.coverPhoto;
+      document.getElementById("qColor").value = state.primaryColor;
+      populateFormatSelect(document.getElementById("qFormat"));
 
       const schedBox = document.getElementById("guestScheduleList");
       schedBox.innerHTML = "";
@@ -725,19 +809,9 @@
     }
 
     function renderHostView() {
-      const fmtSel = document.getElementById("inFormatId");
-      fmtSel.innerHTML = "";
-      INVITE_FORMATS.forEach(f => {
-        const opt = document.createElement("option");
-        opt.value = f.id;
-        opt.textContent = f.name;
-        if (f.id === Number(state.formatId)) opt.selected = true;
-        fmtSel.appendChild(opt);
-      });
-
+      populateFormatSelect(document.getElementById("inFormatId"));
       document.getElementById("inInviteLine").value = state.inviteLineMy;
       document.getElementById("inCoverPhoto").value = state.coverPhoto;
-      document.getElementById("inGuestPrefix").value = state.guestPrefixMy;
       document.getElementById("inDefaultGuest").value = state.defaultGuest;
       document.getElementById("inGroomParents").value = state.groomParents;
       document.getElementById("inGroomName").value = state.groomName;
@@ -836,16 +910,20 @@
 
     function renderAll() {
       applyFormatAndTheme();
+      document.getElementById("sideSwitcher").value = viewMode;
       document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + (viewMode === "host" || viewMode === "monitor" ? viewMode : "guest")).classList.add("active");
       document.getElementById("guestNav").style.display = viewMode === "guest" ? "grid" : "none";
-      document.getElementById("roleBadge").textContent =
-        viewMode === "monitor" ? "Monitor Side" : viewMode === "host" ? "Host Side" : "Guest Side";
 
       renderGuestView();
       if (viewMode === "host") renderHostView();
       if (viewMode === "monitor") renderMonitorView();
     }
+
+    document.getElementById("sideSwitcher").addEventListener("change", function () {
+      viewMode = this.value;
+      renderAll();
+    });
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -869,13 +947,60 @@
       renderGuestView();
     };
 
+    document.getElementById("btnMusic").onclick = () => {
+      const audio = document.getElementById("bgMusic");
+      const btn = document.getElementById("btnMusic");
+      if (audio.paused) {
+        audio.play().then(() => { btn.textContent = "❚❚ Pause"; }).catch(() => {
+          alert("Folder ထဲမှာ wedding-music.mp3 ထည့်ထားပါ။");
+        });
+      } else {
+        audio.pause();
+        btn.textContent = "♪ Music";
+      }
+    };
+
+    // Quick edit on first page
+    document.getElementById("btnToggleQuickEdit").onclick = () => {
+      document.getElementById("quickEditBox").classList.toggle("open");
+    };
+    document.getElementById("btnCloseQuickEdit").onclick = () => {
+      document.getElementById("quickEditBox").classList.remove("open");
+    };
+    document.getElementById("qPhotoFile").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { document.getElementById("qPhotoUrl").value = ev.target.result; };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("btnSaveQuickEdit").onclick = () => {
+      const gName = document.getElementById("qGuestName").value.trim();
+      const coupleStr = document.getElementById("qCouple").value.trim();
+      if (gName) state.defaultGuest = gName;
+      if (coupleStr.includes("&")) {
+        const parts = coupleStr.split("&");
+        state.groomName = parts[0].trim();
+        state.brideName = parts.slice(1).join("&").trim();
+      } else if (coupleStr) {
+        state.groomName = coupleStr;
+      }
+      state.metaPlace = document.getElementById("qVenue").value;
+      state.metaDate = document.getElementById("qDate").value;
+      state.coverPhoto = document.getElementById("qPhotoUrl").value.trim() || state.coverPhoto;
+      state.formatId = Number(document.getElementById("qFormat").value) || 1;
+      state.primaryColor = document.getElementById("qColor").value;
+      saveState();
+      renderAll();
+      document.getElementById("quickEditBox").classList.remove("open");
+      alert("ပထမစာမျက်နှာ ပြင်ဆင်ချက်များ သိမ်းပြီးပါပြီ။");
+    };
+
     document.getElementById("inCoverPhotoFile").addEventListener("change", function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (ev) {
-        document.getElementById("inCoverPhoto").value = ev.target.result;
-      };
+      reader.onload = ev => { document.getElementById("inCoverPhoto").value = ev.target.result; };
       reader.readAsDataURL(file);
     });
 
@@ -883,7 +1008,6 @@
       state.formatId = Number(document.getElementById("inFormatId").value) || 1;
       state.inviteLineMy = document.getElementById("inInviteLine").value;
       state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_STATE.coverPhoto;
-      state.guestPrefixMy = document.getElementById("inGuestPrefix").value.trim();
       state.defaultGuest = document.getElementById("inDefaultGuest").value.trim();
       state.groomParents = document.getElementById("inGroomParents").value.trim();
       state.groomName = document.getElementById("inGroomName").value.trim();
@@ -906,7 +1030,8 @@
     };
 
     document.getElementById("btnPreviewGuest").onclick = () => {
-      window.open(window.location.origin + window.location.pathname, "_blank");
+      viewMode = "guest";
+      renderAll();
     };
 
     document.getElementById("btnAddSched").onclick = () => {
