@@ -21,26 +21,56 @@
       --font-main: 'Noto Serif Myanmar', 'Noto Sans Myanmar', serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
 
     body {
       font-family: var(--font-main);
-      background: linear-gradient(180deg, var(--bg) 0%, var(--white) 50%, var(--soft) 100%);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--white) 55%, var(--soft) 100%);
       color: var(--ink);
       min-height: 100vh;
       padding-bottom: 96px;
-      line-height: 1.65;
+      line-height: 1.7;
       overflow-x: hidden;
     }
 
     .shell {
       max-width: 480px;
+      width: 100%;
       margin: 0 auto;
       background: var(--white);
       min-height: 100vh;
       box-shadow: 0 10px 30px rgba(161, 98, 7, 0.12);
     }
 
+    /* Host / Monitor Switch Bar (Hidden on Guest Side) */
+    .switch-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--soft);
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .switch-bar.active {
+      display: flex;
+    }
+    .switch-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Top Language & Music Bar */
     .topbar {
       position: sticky;
       top: 0;
@@ -50,8 +80,9 @@
       align-items: center;
       gap: 10px;
       padding: 10px 14px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
     }
 
     .lang-pill {
@@ -72,19 +103,11 @@
       cursor: pointer;
       font-family: inherit;
       color: var(--ink);
-      line-height: 1.2;
-    }
-    .lang-btn.active { background: var(--primary); color: #fff; }
-
-    .role-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      background: var(--soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
       line-height: 1.3;
+    }
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
     }
 
     .view-panel { display: none; padding: 14px; }
@@ -99,7 +122,7 @@
       border-radius: 20px;
       overflow: hidden;
       border: 2.5px solid var(--primary);
-      min-height: 400px;
+      min-height: 390px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -126,18 +149,17 @@
       color: #fff;
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
       line-height: 1.4;
     }
     .cover-couple {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       color: #fef08a;
-      line-height: 1.4;
+      line-height: 1.45;
       margin-bottom: 10px;
-      word-break: break-word;
     }
     .guest-name-box {
       background: #fff;
@@ -146,12 +168,12 @@
       border-radius: 14px;
       padding: 10px 14px;
       margin: 10px auto;
-      max-width: 95%;
+      max-width: 100%;
     }
-    .guest-prefix { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
-    .guest-display { font-size: 16px; font-weight: 800; margin-top: 3px; line-height: 1.45; word-break: break-word; }
-    .cover-venue { font-size: 13px; color: #fef9c3; margin-top: 8px; font-weight: 600; line-height: 1.5; }
-    .cover-date { font-size: 12.5px; color: #fffbeb; margin-top: 4px; line-height: 1.5; }
+    .guest-prefix { font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.5; }
+    .guest-display { font-size: 16px; font-weight: 800; margin-top: 4px; line-height: 1.5; }
+    .cover-venue { font-size: 13px; color: #fef9c3; margin-top: 8px; font-weight: 600; line-height: 1.55; }
+    .cover-date { font-size: 12.5px; color: #fffbeb; margin-top: 4px; line-height: 1.55; }
 
     /* Invitation Card */
     .formal-card {
@@ -168,7 +190,7 @@
       font-weight: 800;
       color: var(--accent);
       margin-bottom: 6px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .divider-line {
       width: 120px;
@@ -176,24 +198,33 @@
       background: var(--primary);
       margin: 8px auto 16px;
     }
-    .parents-line { font-size: 13.5px; color: var(--ink); font-weight: 600; line-height: 1.65; margin-bottom: 4px; }
-    .person-name { font-size: 21px; font-weight: 800; color: var(--accent); margin: 4px 0; line-height: 1.4; }
-    .person-cred { font-size: 12.5px; color: var(--muted); white-space: pre-line; line-height: 1.65; margin-bottom: 6px; }
-    .and-mark { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 12px 0; }
+    .parents-line { font-size: 13.5px; color: var(--ink); font-weight: 600; line-height: 1.7; margin-bottom: 6px; }
+    .person-name { font-size: 21px; font-weight: 800; color: var(--accent); margin: 4px 0; line-height: 1.45; }
+    .person-cred { font-size: 12.5px; color: var(--muted); white-space: pre-line; line-height: 1.7; margin-bottom: 8px; }
+    .and-mark { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 12px 0; line-height: 1.5; }
     .invite-line { font-size: 14px; font-weight: 700; margin: 16px 0; white-space: pre-line; line-height: 1.75; }
 
     .meta-table {
       width: 100%;
+      border-collapse: collapse;
       text-align: left;
       border-top: 1px dashed var(--primary);
-      padding-top: 12px;
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 13px;
     }
-    .meta-table td { padding: 6px 4px; vertical-align: top; line-height: 1.6; }
-    .meta-label { width: 32%; font-weight: 800; color: var(--primary-dark); }
+    .meta-table td {
+      padding: 8px 6px;
+      vertical-align: top;
+      line-height: 1.65;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.35);
+    }
+    .meta-label {
+      width: 34%;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
 
-    /* Cards & Controls */
+    /* Cards & Form Controls */
     .card {
       background: var(--white);
       border: 1.5px solid var(--border);
@@ -206,15 +237,15 @@
       font-weight: 800;
       color: var(--accent);
       margin-bottom: 12px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     label.field-label {
       display: block;
       font-size: 12px;
       font-weight: 700;
       color: var(--primary-dark);
-      margin: 10px 0 4px;
-      line-height: 1.45;
+      margin: 12px 0 5px;
+      line-height: 1.5;
     }
     input, textarea, select.form-select {
       width: 100%;
@@ -223,17 +254,17 @@
       padding: 9px 11px;
       font-family: inherit;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
       background: #ffffff;
       color: var(--ink);
     }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 9px 13px;
       font-weight: 700;
-      font-size: 12.5px;
-      line-height: 1.35;
+      font-size: 12px;
+      line-height: 1.4;
       cursor: pointer;
       font-family: inherit;
       display: inline-flex;
@@ -244,7 +275,7 @@
     }
     .btn-gold { background: var(--primary); color: #fff; }
     .btn-soft { background: var(--soft); color: var(--primary-dark); border: 1.5px solid var(--primary); }
-    .btn-danger { background: #fee2e2; color: #991b1b; padding: 6px 10px; font-size: 11.5px; }
+    .btn-danger { background: #fee2e2; color: #991b1b; padding: 6px 10px; font-size: 11.5px; flex-shrink: 0; }
 
     .couple-gallery {
       display: grid;
@@ -254,7 +285,7 @@
     }
     .couple-gallery img {
       width: 100%;
-      height: 160px;
+      height: 155px;
       object-fit: cover;
       border-radius: 12px;
       border: 1.5px solid var(--border);
@@ -271,8 +302,8 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .sched-time { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); line-height: 1.45; }
-    .sched-title { font-size: 14px; font-weight: 700; margin-top: 3px; line-height: 1.55; }
+    .sched-time { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); line-height: 1.5; }
+    .sched-title { font-size: 14px; font-weight: 700; margin-top: 3px; line-height: 1.6; }
 
     .stat-grid {
       display: grid;
@@ -287,8 +318,8 @@
       padding: 10px 6px;
       text-align: center;
     }
-    .stat-num { font-size: 16px; font-weight: 800; color: var(--accent); line-height: 1.4; }
-    .stat-lbl { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+    .stat-num { font-size: 16px; font-weight: 800; color: var(--accent); line-height: 1.45; }
+    .stat-lbl { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
 
     .guest-row {
       display: flex;
@@ -300,7 +331,7 @@
       background: var(--soft);
       margin-top: 8px;
       font-size: 12.5px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .qr-wrap {
@@ -312,6 +343,7 @@
     }
     .qr-img {
       width: 190px;
+      max-width: 100%;
       height: 190px;
       object-fit: contain;
       background: #fff;
@@ -344,7 +376,7 @@
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
-      line-height: 1.35;
+      line-height: 1.4;
     }
     .nav-btn.active {
       background: var(--soft);
@@ -353,26 +385,25 @@
   </style>
 </head>
 <body>
-  <audio id="bgMusic" src="wedding-music.mp3" loop></audio>
+  <audio id="bgMusic"></audio>
 
   <div class="shell">
+    <!-- Host & Monitor မှာသာ မြင်ရမည့် Side Switch Bar (Guest မှာ လုံးဝမပါ) -->
+    <div id="roleSwitchBar" class="switch-bar">
+      <div class="switch-group" id="switchButtons"></div>
+      <span id="currentRolePill" style="font-size:11.5px;font-weight:800;color:var(--primary-dark);"></span>
+    </div>
+
+    <!-- ဘာသာပြောင်း + Music ဖွင့်/ပိတ် Bar -->
     <header class="topbar">
       <div class="lang-pill">
         <button type="button" class="lang-btn active" id="btnMy">မြန်မာ</button>
         <button type="button" class="lang-btn" id="btnEn">EN</button>
       </div>
-
-      <!-- Monitor Side မှာသာ Side ပြောင်းခလုတ်များ မြင်ရမည် -->
-      <div id="monitorBar" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
-        <a class="btn btn-soft" style="padding:4px 9px;font-size:11px;" href="?view=monitor">Monitor</a>
-        <a class="btn btn-soft" style="padding:4px 9px;font-size:11px;" href="?view=host">Host</a>
-        <a class="btn btn-gold" style="padding:4px 9px;font-size:11px;" href="?view=guest">Guest</a>
-      </div>
-
-      <span class="role-label" id="roleBadge">Guest</span>
+      <button type="button" class="btn btn-soft" id="btnMusicToggle" style="padding:6px 11px;font-size:11.5px;">♪ Music Off</button>
     </header>
 
-    <!-- ================= 1. GUEST SIDE (ကြည့်ရုံသီးသန့်) ================= -->
+    <!-- ================= 1. GUEST SIDE ================= -->
     <main id="panel-guest" class="view-panel active">
       <section id="gsec-invite" class="guest-section active">
         <div class="cover-card">
@@ -397,7 +428,7 @@
           <div class="person-name" id="vGroomName"></div>
           <div class="person-cred" id="vGroomCred"></div>
 
-          <div class="and-mark" id="vAndText">နှင့်</div>
+          <div class="and-mark" id="vAndText"></div>
 
           <div class="parents-line" id="vBrideParents"></div>
           <div class="person-name" id="vBrideName"></div>
@@ -450,7 +481,7 @@
           </div>
           <div class="qr-wrap">
             <img id="vQrImg" class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456" alt="Gift QR" />
-            <div id="vQrName" style="font-weight:800;font-size:14px;line-height:1.5;"></div>
+            <div id="vQrName" style="font-weight:800;font-size:14px;line-height:1.55;"></div>
             <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;">
               <span id="vQrPhone" style="background:#fff;padding:6px 12px;border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:13px;"></span>
               <button type="button" class="btn btn-gold" id="btnCopyQr">Copy</button>
@@ -465,12 +496,17 @@
       <div class="card">
         <div class="card-title" id="hTitleMain"></div>
         <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <a class="btn btn-soft" id="btnOpenGuestLink" href="?view=guest" target="_blank"></a>
           <button type="button" class="btn btn-gold" id="btnSaveHost"></button>
         </div>
 
-        <label class="field-label" id="hLblFormat"></label>
-        <select id="inFormatId" class="form-select"></select>
+        <!-- 50+ ရွေးချယ်စရာ Format / Style -->
+        <label class="field-label" id="hLblFormat50"></label>
+        <select id="inFormat50Id" class="form-select"></select>
+
+        <!-- ဖုန်းထဲက Audio File ရွေးတင်ရန် -->
+        <label class="field-label" id="hLblMusicFile"></label>
+        <input id="inMusicFile" type="file" accept="audio/*" />
+        <div id="musicStatusText" style="font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;"></div>
 
         <label class="field-label" id="hLblInviteLine"></label>
         <textarea id="inInviteLine" rows="2"></textarea>
@@ -524,8 +560,8 @@
 
       <div class="card">
         <div class="card-title" id="hTitleSched"></div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.5;">
-          <input type="checkbox" id="inShowSchedule" style="width:auto;margin:0;" />
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.55;">
+          <input type="checkbox" id="inShowSchedule" style="width:auto;margin-top:3px;flex-shrink:0;" />
           <span id="hLblShowSched"></span>
         </label>
         <div id="hostScheduleList"></div>
@@ -538,7 +574,7 @@
 
       <div class="card">
         <div class="card-title" id="hTitleGuests"></div>
-        <div id="hostBillingSummary" style="font-size:13px;font-weight:700;margin-bottom:8px;line-height:1.5;"></div>
+        <div id="hostBillingSummary" style="font-size:13px;font-weight:700;margin-bottom:8px;line-height:1.55;"></div>
         <label class="field-label" id="hLblNewGuest"></label>
         <input id="newGuestName" type="text" />
         <button type="button" class="btn btn-gold" id="btnAddGuest" style="margin-top:10px;width:100%;"></button>
@@ -599,40 +635,63 @@
 
   <script>
     const FREE_LIMIT = 30;
-    const STORAGE_KEY = "mm_wedding_app_v6";
+    const STORAGE_KEY = "mm_wedding_app_v7";
     const DEFAULT_PHOTO_1 = "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80";
     const DEFAULT_PHOTO_2 = "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80";
     const DEFAULT_QR = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456";
 
-    const INVITE_FORMATS = [
-      { id: 1,  name: "01. Myanmar Classic / မြန်မာဂန္ထဝင်", border: "2px solid var(--primary)", outline: "3px double var(--border)", radius: "18px", bg: "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)" },
-      { id: 2,  name: "02. Royal Gold / ရွှေဝါရောင်တော်ဝင်", border: "3px solid #eab308", outline: "2px solid #fef08a", radius: "20px", bg: "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)" },
-      { id: 3,  name: "03. Pure White / အဖြူကြည်", border: "1.5px solid #e5e7eb", outline: "none", radius: "16px", bg: "#ffffff" },
-      { id: 4,  name: "04. Soft Petals / ရွှေမှုန်နုနု", border: "2px dashed #eab308", outline: "none", radius: "18px", bg: "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)" },
-      { id: 5,  name: "05. Double Frame / နှစ်ထပ်ဘောင်", border: "2px solid #ca8a04", outline: "4px double #fde047", radius: "14px", bg: "#fffef9" },
-      { id: 6,  name: "06. Modern Pill / ခေတ်မီဘောင်", border: "1.5px solid var(--primary)", outline: "none", radius: "24px", bg: "#ffffff" },
-      { id: 7,  name: "07. Warm Cream / ဝါနုရောင်", border: "2px solid #facc15", outline: "none", radius: "18px", bg: "#fefce8" },
-      { id: 8,  name: "08. Sunbeam / ရွှေအလင်းတန်း", border: "2.5px solid #eab308", outline: "none", radius: "20px", bg: "radial-gradient(circle at top, #fef9c3 0%, #ffffff 70%)" },
-      { id: 9,  name: "09. Heritage / အစဉ်အလာဟန်", border: "2px solid #b45309", outline: "2px dashed #fde68a", radius: "16px", bg: "#fffdf7" },
-      { id: 10, name: "10. Ridge Scroll / စာလွှာဘောင်", border: "3px ridge #eab308", outline: "none", radius: "12px", bg: "#fffef5" },
-      { id: 11, name: "11. Dotted Grace / ရွှေစက်ဘောင်", border: "2px solid #eab308", outline: "3px dotted #fde047", radius: "18px", bg: "#ffffff" },
-      { id: 12, name: "12. Crimson & Gold / အနီရွှေဟန်", border: "2px solid #7f1d1d", outline: "2px solid #fde047", radius: "16px", bg: "#fffef9" },
-      { id: 13, name: "13. Joyful Card / ကြည်နူးဟန်", border: "2px solid #f59e0b", outline: "none", radius: "22px", bg: "linear-gradient(180deg, #ffffff 0%, #fefce8 100%)" },
-      { id: 14, name: "14. Gold Plaque / ရွှေပြားဟန်", border: "2.5px solid #ca8a04", outline: "none", radius: "10px", bg: "#fefce8" },
-      { id: 15, name: "15. Gallery Frame / ပန်းချီဘောင်", border: "4px groove #eab308", outline: "none", radius: "14px", bg: "#ffffff" },
-      { id: 16, name: "16. Serene White / အေးချမ်းဟန်", border: "1.5px solid #eab308", outline: "none", radius: "20px", bg: "#fffef7" },
-      { id: 17, name: "17. Ceremony Gold / အခမ်းအနားဟန်", border: "2px solid #eab308", outline: "2px solid #fef08a", radius: "16px", bg: "#ffffff" },
-      { id: 18, name: "18. Dashed Joy / ကြည်နူးဘောင်", border: "2px dashed #ca8a04", outline: "none", radius: "20px", bg: "#fefce8" },
-      { id: 19, name: "19. Palace Double / ရွှေနန်းတော်", border: "3px double #b45309", outline: "none", radius: "16px", bg: "#fffdf7" },
-      { id: 20, name: "20. Grand Classic / ဂန္ထဝင်အပြည့်", border: "2px solid #eab308", outline: "3px double #fde047", radius: "18px", bg: "#ffffff" }
-    ];
+    // ရွေးချယ်စရာ ၅၂ မျိုး ထည့်သွင်းထားပါတယ်
+    const FORMATS_52 = Array.from({ length: 52 }, (_, idx) => {
+      const n = idx + 1;
+      const borders = [
+        "2px solid var(--primary)",
+        "3px solid #eab308",
+        "1.5px solid #e5e7eb",
+        "2px dashed #eab308",
+        "2px solid #ca8a04",
+        "3px double #b45309",
+        "2px dotted #eab308",
+        "3px ridge #eab308",
+        "4px groove #eab308"
+      ];
+      const outlines = [
+        "3px double var(--border)",
+        "2px solid #fef08a",
+        "none",
+        "2px dashed #fde68a",
+        "3px dotted #fde047"
+      ];
+      const bgs = [
+        "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)",
+        "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)",
+        "#ffffff",
+        "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)",
+        "radial-gradient(circle at top, #fef9c3 0%, #ffffff 72%)",
+        "#fffdf7"
+      ];
+      const radii = ["12px", "16px", "18px", "20px", "24px"];
+      const tags = [
+        "Classic Gold", "Royal Amber", "Pure Cream", "Soft Petals", "Double Frame",
+        "Modern Card", "Warm Sun", "Heritage Style", "Palace Border", "Gentle Mist"
+      ];
+      return {
+        id: n,
+        name: `${String(n).padStart(2, "0")}. ${tags[idx % tags.length]} — Style #${n}`,
+        border: borders[idx % borders.length],
+        outline: outlines[idx % outlines.length],
+        bg: bgs[idx % bgs.length],
+        radius: radii[idx % radii.length]
+      };
+    });
 
     const DEFAULT_STATE = {
-      formatId: 1,
+      format50Id: 1,
       showSchedule: false,
       primaryColor: "#eab308",
       font: "'Noto Serif Myanmar', 'Noto Sans Myanmar', serif",
       pricePerExtra: 1000,
+      musicName: "",
+      musicDataUrl: "",
       coverPhoto: DEFAULT_PHOTO_1,
       venuePhoto1: DEFAULT_PHOTO_1,
       venuePhoto2: DEFAULT_PHOTO_2,
@@ -678,9 +737,9 @@
 
     const UI_I18N = {
       my: {
-        roleGuest: "ဧည့်သည်မြင်ကွင်း",
-        roleHost: "ဖိတ်စာပေးသူ",
-        roleMonitor: "ဖန်တီးသူ",
+        roleGuest: "Guest Side",
+        roleHost: "Host Side",
+        roleMonitor: "Monitor Side",
         coverTag: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
         formalTitle: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
         andText: "နှင့်",
@@ -695,10 +754,10 @@
         bnavSchedule: "အစီအစဉ်",
         bnavVenue: "နေရာ",
         bnavGift: "လက်ဖွဲ့ QR",
-        hTitleMain: "ဖိတ်စာ Format (၂၀) နှင့် အချက်အလက်ပြင်ဆင်ရန်",
-        openGuestLink: "ဧည့်သည်မြင်ကွင်း ဖွင့်ရန်",
+        hTitleMain: "ဖိတ်စာ ရွေးချယ်စရာ (၅၂ မျိုး) နှင့် အချက်အလက်ပြင်ဆင်ရန်",
         saveHost: "သိမ်းဆည်းမည်",
-        hLblFormat: "ဖိတ်ကြားလွှာ Format ရွေးရန် (၂၀ မျိုး)",
+        hLblFormat50: "ဖိတ်ကြားလွှာ ရွေးချယ်စရာ (၅၂ မျိုး)",
+        hLblMusicFile: "ဖုန်း/စက်ထဲမှ Music File ရွေးရန်",
         hLblInviteLine: "ဖိတ်ခေါ်စာသား",
         hLblCoverPhoto: "ဖိတ်စာ ရှေ့မျက်နှာဖုံး ဓာတ်ပုံ",
         hLblVenuePhotos: "နေရာ (Venue) ဓာတ်ပုံ ၂ ပုံ",
@@ -735,9 +794,9 @@
         btnSaveRate: "နှုန်းထား သိမ်းဆည်းမည်"
       },
       en: {
-        roleGuest: "Guest View",
-        roleHost: "Host View",
-        roleMonitor: "Monitor View",
+        roleGuest: "Guest Side",
+        roleHost: "Host Side",
+        roleMonitor: "Monitor Side",
         coverTag: "Wedding Reception Invitation",
         formalTitle: "Wedding Invitation",
         andText: "&",
@@ -752,10 +811,10 @@
         bnavSchedule: "Schedule",
         bnavVenue: "Venue",
         bnavGift: "Gift QR",
-        hTitleMain: "Edit Invitation Format (20) & Details",
-        openGuestLink: "Open Guest View",
+        hTitleMain: "Invitation Choices (52+) & Details",
         saveHost: "Save Changes",
-        hLblFormat: "Select Invitation Format (20 Styles)",
+        hLblFormat50: "Select Invitation Style (52 Options)",
+        hLblMusicFile: "Choose Music File from Device",
         hLblInviteLine: "Invitation Message",
         hLblCoverPhoto: "Cover Photo",
         hLblVenuePhotos: "Venue Couple Photos (2 Images)",
@@ -806,7 +865,7 @@
     let state = loadState();
     let lang = "my";
     const params = new URLSearchParams(window.location.search);
-    const viewMode = params.get("view") || "guest";
+    let viewMode = params.get("view") || "guest";
     const guestParam = params.get("g");
     const directName = params.get("to");
 
@@ -816,13 +875,19 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Audio/Image file ကြီးလွန်းလျှင် musicDataUrl ကို ခေတ္တမသိမ်းဘဲ အခြားဒေတာများ သိမ်းမည်
+        const copy = Object.assign({}, state, { musicDataUrl: "" });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(copy)); } catch {}
+      }
     }
 
     function applyFormatAndTheme() {
       document.documentElement.style.setProperty("--primary", state.primaryColor);
       document.documentElement.style.setProperty("--font-main", state.font);
-      const fmt = INVITE_FORMATS.find(f => f.id === Number(state.formatId)) || INVITE_FORMATS[0];
+      const fmt = FORMATS_52.find(f => f.id === Number(state.format50Id)) || FORMATS_52[0];
       const card = document.getElementById("formalCard");
       card.style.border = fmt.border;
       card.style.outline = fmt.outline;
@@ -838,11 +903,38 @@
       return { total, extra, due };
     }
 
+    function renderSwitchBar() {
+      const bar = document.getElementById("roleSwitchBar");
+      const box = document.getElementById("switchButtons");
+      const pill = document.getElementById("currentRolePill");
+
+      if (viewMode === "guest") {
+        bar.classList.remove("active");
+        return;
+      }
+
+      bar.classList.add("active");
+      box.innerHTML = "";
+      pill.textContent = viewMode === "monitor" ? "Monitor" : "Host";
+
+      const allowed = viewMode === "monitor" ? ["monitor", "host", "guest"] : ["host", "guest"];
+      allowed.forEach(mode => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn " + (mode === viewMode ? "btn-gold" : "btn-soft");
+        btn.style.padding = "5px 10px";
+        btn.style.fontSize = "11px";
+        btn.textContent = mode.toUpperCase();
+        btn.onclick = () => {
+          viewMode = mode;
+          renderAll();
+        };
+        box.appendChild(btn);
+      });
+    }
+
     function applyStaticLabels() {
       const u = UI_I18N[lang];
-      document.getElementById("roleBadge").textContent =
-        viewMode === "monitor" ? u.roleMonitor : viewMode === "host" ? u.roleHost : u.roleGuest;
-
       document.getElementById("vCoverTag").textContent = u.coverTag;
       document.getElementById("vFormalTitle").textContent = u.formalTitle;
       document.getElementById("vAndText").textContent = u.andText;
@@ -859,9 +951,9 @@
       document.getElementById("bnavGift").textContent = u.bnavGift;
 
       document.getElementById("hTitleMain").textContent = u.hTitleMain;
-      document.getElementById("btnOpenGuestLink").textContent = u.openGuestLink;
       document.getElementById("btnSaveHost").textContent = u.saveHost;
-      document.getElementById("hLblFormat").textContent = u.hLblFormat;
+      document.getElementById("hLblFormat50").textContent = u.hLblFormat50;
+      document.getElementById("hLblMusicFile").textContent = u.hLblMusicFile;
       document.getElementById("hLblInviteLine").textContent = u.hLblInviteLine;
       document.getElementById("hLblCoverPhoto").textContent = u.hLblCoverPhoto;
       document.getElementById("hLblVenuePhotos").textContent = u.hLblVenuePhotos;
@@ -956,15 +1048,19 @@
     }
 
     function renderHostView() {
-      const fmtSel = document.getElementById("inFormatId");
+      const fmtSel = document.getElementById("inFormat50Id");
       fmtSel.innerHTML = "";
-      INVITE_FORMATS.forEach(f => {
+      FORMATS_52.forEach(f => {
         const opt = document.createElement("option");
         opt.value = f.id;
         opt.textContent = f.name;
-        if (f.id === Number(state.formatId)) opt.selected = true;
+        if (f.id === Number(state.format50Id)) opt.selected = true;
         fmtSel.appendChild(opt);
       });
+
+      document.getElementById("musicStatusText").textContent = state.musicName
+        ? (lang === "my" ? `ရွေးထားသော Music: ${state.musicName}` : `Selected Music: ${state.musicName}`)
+        : (lang === "my" ? "ဖုန်းထဲမှ MP3 / Audio ဖိုင်တစ်ခု ရွေးချယ်ပါ။" : "Select an audio file from your device.");
 
       document.getElementById("inInviteLine").value = pick(state.inviteLineMy, state.inviteLineEn);
       document.getElementById("inCoverPhoto").value = state.coverPhoto;
@@ -1032,13 +1128,14 @@
         const actions = document.createElement("div");
         actions.style.display = "flex";
         actions.style.gap = "5px";
+        actions.style.flexShrink = "0";
 
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "btn btn-soft";
-        copyBtn.style.padding = "4px 8px";
+        copyBtn.style.padding = "5px 8px";
         copyBtn.style.fontSize = "11px";
-        copyBtn.textContent = "Link Copy";
+        copyBtn.textContent = "Copy";
         copyBtn.onclick = () => {
           const base = window.location.origin + window.location.pathname;
           const url = `${base}?view=guest&g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(gName)}`;
@@ -1075,11 +1172,11 @@
     function renderAll() {
       applyFormatAndTheme();
       applyStaticLabels();
+      renderSwitchBar();
 
       const activePanel = viewMode === "host" || viewMode === "monitor" ? viewMode : "guest";
       document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + activePanel).classList.add("active");
-      document.getElementById("monitorBar").style.display = viewMode === "monitor" ? "flex" : "none";
       document.getElementById("guestNav").style.display = activePanel === "guest" ? "grid" : "none";
 
       renderGuestView();
@@ -1106,6 +1203,51 @@
     bindFileToInput("inGiftPhoto2File", "inGiftPhoto2");
     bindFileToInput("inQrPhotoFile", "inQrPhoto");
 
+    document.getElementById("inMusicFile").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const audio = document.getElementById("bgMusic");
+      const objectUrl = URL.createObjectURL(file);
+      audio.src = objectUrl;
+      state.musicName = file.name;
+
+      // ဖိုင်အရွယ်အစား 3MB အောက်ဆို localStorage ထဲမှာလည်း ထည့်သိမ်းမည်
+      if (file.size <= 3 * 1024 * 1024) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.musicDataUrl = ev.target.result;
+          saveState();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        state.musicDataUrl = "";
+        saveState();
+      }
+      renderHostView();
+    });
+
+    document.getElementById("btnMusicToggle").onclick = () => {
+      const audio = document.getElementById("bgMusic");
+      const btn = document.getElementById("btnMusicToggle");
+      if (!audio.src && state.musicDataUrl) {
+        audio.src = state.musicDataUrl;
+      }
+      if (!audio.src) {
+        alert(lang === "my" ? "Host Side မှ ဖုန်းထဲက Music ဖိုင်ကို အရင်ရွေးပေးပါ။" : "Please choose a music file from your device in Host Side first.");
+        return;
+      }
+      if (audio.paused) {
+        audio.play().then(() => {
+          btn.textContent = "❚❚ Playing";
+        }).catch(() => {
+          alert(lang === "my" ? "Music ဖွင့်၍မရပါ။ ဖိုင်ကို ပြန်ရွေးကြည့်ပါ။" : "Unable to play music. Please reselect the file.");
+        });
+      } else {
+        audio.pause();
+        btn.textContent = "♪ Music Off";
+      }
+    };
+
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const sec = btn.dataset.sec;
@@ -1129,7 +1271,7 @@
     };
 
     document.getElementById("btnSaveHost").onclick = () => {
-      state.formatId = Number(document.getElementById("inFormatId").value) || 1;
+      state.format50Id = Number(document.getElementById("inFormat50Id").value) || 1;
       state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_PHOTO_1;
       state.venuePhoto1 = document.getElementById("inVenuePhoto1").value.trim() || DEFAULT_PHOTO_1;
       state.venuePhoto2 = document.getElementById("inVenuePhoto2").value.trim() || DEFAULT_PHOTO_2;
