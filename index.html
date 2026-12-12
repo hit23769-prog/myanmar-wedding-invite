@@ -828,6 +828,67 @@
       }
     };
 
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeSharePayload(b64url) {
+      if (!b64url) return null;
+      const padded = b64url.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64url.length + 3) % 4);
+      const bin = atob(padded);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function buildShareableInviteSnapshot() {
+      const safePhoto = u => (typeof u === "string" && u.startsWith("data:") && u.length > 90000 ? DEFAULT_PHOTO_1 : u);
+      return {
+        format50Id: state.format50Id,
+        showSchedule: state.showSchedule,
+        primaryColor: state.primaryColor,
+        font: state.font,
+        coverPhoto: safePhoto(state.coverPhoto),
+        venuePhoto1: safePhoto(state.venuePhoto1),
+        venuePhoto2: safePhoto(state.venuePhoto2),
+        giftPhoto1: safePhoto(state.giftPhoto1),
+        giftPhoto2: safePhoto(state.giftPhoto2),
+        qrPhoto: safePhoto(state.qrPhoto),
+        guestPrefixMy: state.guestPrefixMy,
+        guestPrefixEn: state.guestPrefixEn,
+        defaultGuestMy: state.defaultGuestMy,
+        defaultGuestEn: state.defaultGuestEn,
+        groomParentsMy: state.groomParentsMy,
+        groomParentsEn: state.groomParentsEn,
+        groomNameMy: state.groomNameMy,
+        groomNameEn: state.groomNameEn,
+        groomCredMy: state.groomCredMy,
+        groomCredEn: state.groomCredEn,
+        brideParentsMy: state.brideParentsMy,
+        brideParentsEn: state.brideParentsEn,
+        brideNameMy: state.brideNameMy,
+        brideNameEn: state.brideNameEn,
+        brideCredMy: state.brideCredMy,
+        brideCredEn: state.brideCredEn,
+        inviteLineMy: state.inviteLineMy,
+        inviteLineEn: state.inviteLineEn,
+        metaDateMy: state.metaDateMy,
+        metaDateEn: state.metaDateEn,
+        metaTimeMy: state.metaTimeMy,
+        metaTimeEn: state.metaTimeEn,
+        metaPlaceMy: state.metaPlaceMy,
+        metaPlaceEn: state.metaPlaceEn,
+        mapUrl: state.mapUrl,
+        qrName: state.qrName,
+        qrPhone: state.qrPhone,
+        schedules: state.schedules
+      };
+    }
+
     function loadState() {
       const base = structuredClone(DEFAULT_STATE);
       try {
@@ -844,6 +905,15 @@
           if (typeof meta.showSchedule === "boolean") base.showSchedule = meta.showSchedule;
           if (typeof meta.primaryColor === "string") base.primaryColor = meta.primaryColor;
           if (typeof meta.font === "string") base.font = meta.font;
+        }
+      } catch {}
+      try {
+        const urlData = new URLSearchParams(window.location.search).get("d");
+        if (urlData) {
+          const decoded = decodeSharePayload(urlData);
+          if (decoded && typeof decoded === "object") {
+            Object.assign(base, decoded);
+          }
         }
       } catch {}
       return base;
@@ -1255,8 +1325,10 @@
         copyBtn.style.fontSize = "11px";
         copyBtn.textContent = "Copy";
         copyBtn.onclick = () => {
+          syncHostInputsNow();
           const base = window.location.origin + window.location.pathname;
-          const url = `${base}?view=guest&g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(gName)}`;
+          const payload = encodeSharePayload(buildShareableInviteSnapshot());
+          const url = `${base}?view=guest&g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(gName)}&d=${encodeURIComponent(payload)}`;
           navigator.clipboard?.writeText(url);
           alert("Copied:\n" + url);
         };
