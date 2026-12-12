@@ -550,4 +550,398 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Side ၃ ခု အမြ
+        <div class="card-title">Side ၃ ခု အမြန်ကူးပြောင်းရန်</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-soft" href="?view=monitor">Monitor Side</a>
+          <a class="btn btn-soft" href="?view=host">Host Side</a>
+          <a class="btn btn-gold" href="?">Guest Side</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="guestNav">
+    <button type="button" class="nav-btn active" data-sec="invite">ဖိတ်စာ</button>
+    <button type="button" class="nav-btn" id="navBtnSchedule" data-sec="schedule">အစီအစဉ်</button>
+    <button type="button" class="nav-btn" data-sec="venue">နေရာ</button>
+    <button type="button" class="nav-btn" data-sec="gift">လက်ဖွဲ့ QR</button>
+  </nav>
+
+  <script>
+    const FREE_LIMIT = 30;
+    const STORAGE_KEY = "mm_wedding_app_v4";
+
+    const INVITE_FORMATS = [
+      { id: 1,  name: "01. မြန်မာရိုးရာ ဂန္ထဝင်ဘောင်", border: "2px solid var(--primary)", outline: "3px double var(--border)", radius: "18px", bg: "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)", align: "center" },
+      { id: 2,  name: "02. ရွှေဝါရောင် တော်ဝင်ဘောင်", border: "3px solid #eab308", outline: "2px solid #fef08a", radius: "20px", bg: "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)", align: "center" },
+      { id: 3,  name: "03. အဖြူကြည် ရိုးရှင်းဖိတ်စာ", border: "1.5px solid #e5e7eb", outline: "none", radius: "16px", bg: "#ffffff", align: "center" },
+      { id: 4,  name: "04. ရွှေမှုန် နုနုလွင်လွင်", border: "2px dashed #eab308", outline: "none", radius: "18px", bg: "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)", align: "center" },
+      { id: 5,  name: "05. အနားသတ် နှစ်ထပ်ဖိတ်စာ", border: "2px solid #ca8a04", outline: "4px double #fde047", radius: "14px", bg: "#fffef9", align: "center" },
+      { id: 6,  name: "06. ခေတ်မီ Minimalist Card", border: "1.5px solid var(--primary)", outline: "none", radius: "24px", bg: "#ffffff", align: "center" },
+      { id: 7,  name: "07. ကြည်လင် ဝါနုရောင် Card", border: "2px solid #facc15", outline: "none", radius: "18px", bg: "#fefce8", align: "center" },
+      { id: 8,  name: "08. ရွှေရောင် အလင်းတန်း", border: "2.5px solid #eab308", outline: "none", radius: "20px", bg: "radial-gradient(circle at top, #fef9c3 0%, #ffffff 70%)", align: "center" },
+      { id: 9,  name: "09. သား/သမီး ဂုဏ်ပြုဟန်", border: "2px solid #b45309", outline: "2px dashed #fde68a", radius: "16px", bg: "#fffdf7", align: "center" },
+      { id: 10, name: "10. ဖိတ်စာစာအုပ်ပုံစံ", border: "3px ridge #eab308", outline: "none", radius: "12px", bg: "#fffef5", align: "center" },
+      { id: 11, name: "11. ကြည်နူးဖွယ် ဧည့်ခံပွဲ", border: "2px solid #eab308", outline: "3px dotted #fde047", radius: "18px", bg: "#ffffff", align: "center" },
+      { id: 12, name: "12. မင်္ဂလာ မော်ကွန်းဟန်", border: "2px solid #7f1d1d", outline: "2px solid #fde047", radius: "16px", bg: "#fffef9", align: "center" },
+      { id: 13, name: "13. ချစ်ခင်စွာ ဖိတ်ကြားဟန်", border: "2px solid #f59e0b", outline: "none", radius: "22px", bg: "linear-gradient(180deg, #ffffff 0%, #fefce8 100%)", align: "center" },
+      { id: 14, name: "14. ရွှေပြားလွှာ ပုံစံ", border: "2.5px solid #ca8a04", outline: "none", radius: "10px", bg: "#fefce8", align: "center" },
+      { id: 15, name: "15. ပန်းချီကား ဘောင်ဟန်", border: "4px groove #eab308", outline: "none", radius: "14px", bg: "#ffffff", align: "center" },
+      { id: 16, name: "16. အေးချမ်း ဖြူစင်ဟန်", border: "1.5px solid #eab308", outline: "none", radius: "20px", bg: "#fffef7", align: "center" },
+      { id: 17, name: "17. မင်္ဂလာ အခမ်းအနားဟန်", border: "2px solid #eab308", outline: "2px solid #fef08a", radius: "16px", bg: "#ffffff", align: "center" },
+      { id: 18, name: "18. ကြည်နူးပျော်ရွှင် ဘောင်", border: "2px dashed #ca8a04", outline: "none", radius: "20px", bg: "#fefce8", align: "center" },
+      { id: 19, name: "19. ရွှေနန်းတော် ဘောင်ဟန်", border: "3px double #b45309", outline: "none", radius: "16px", bg: "#fffdf7", align: "center" },
+      { id: 20, name: "20. ဂန္ထဝင် အစဉ်အလာဟန်", border: "2px solid #eab308", outline: "3px double #fde047", radius: "18px", bg: "#ffffff", align: "center" }
+    ];
+
+    const DEFAULT_STATE = {
+      formatId: 1,
+      showSchedule: false,
+      primaryColor: "#eab308",
+      font: "'Noto Serif Myanmar', 'Noto Sans Myanmar', serif",
+      pricePerExtra: 1000,
+      coverPhoto: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80",
+      guestPrefixMy: "လေးစားစွာ ဖိတ်ကြားအပ်သော",
+      guestPrefixEn: "Cordially Inviting",
+      defaultGuest: "ဧည့်သည်တော်ကြီး နှင့် မိသားစု",
+      groomParents: "ဦးထွန်းဝင်း + (ဒေါ်မေရီပြုံး) တို့၏ သားငယ်",
+      groomName: "မောင်သန်းထိုက်",
+      groomCred: "B.C.Sc (UCSY), B.Sc (BIT) Hons\nMarketing Manager (Yangoods)",
+      brideParents: "ဦးဉာဏ်စိန် + ဒေါ်ချိုချိုမြင့် တို့၏ သမီးငယ်",
+      brideName: "မအိအိဖြိုး",
+      brideCred: "B.C.Sc (UCSY), Post Graduate Diploma in Web Engineering\nSales Executive (KDDI Myanmar)",
+      inviteLineMy: "တို့၏ “မင်္ဂလာဧည့်ခံပွဲ” သို့ ကြွရောက်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။",
+      inviteLineEn: "cordially request the honor of your presence at their Wedding Reception.",
+      metaDate: "၁၃၈၁ ခုနှစ်၊ တန်ခူးလဆန်း (၁၂) ရက်၊\n၄.၄.၂၀၂၀ (စနေနေ့)။",
+      metaTime: "နံနက် (၉:၀၀) နာရီ မှ (၁၁:၀၀) နာရီ ထိ။",
+      metaPlace: "မင်းကွန်းတိပိဋက ကျောင်းတော်ကြီး၊ ရွှေရတုခန်းမ\nစကားဝါလမ်း၊ ဒဂုံမြို့နယ် (တော်ဝင်စင်တာအနီး)။",
+      mapUrl: "https://maps.google.com/?q=Dagon+Township+Yangon",
+      qrName: "U Than Htike / Ma Ei Ei Phyo",
+      qrPhone: "09 795 123 456",
+      schedules: [
+        { time: "နံနက် (၉:၀၀) နာရီ", title: "မင်္ဂလာအခမ်းအနား စတင်ခြင်း" },
+        { time: "နံနက် (၁၀:၀၀) နာရီ", title: "မင်္ဂလာဧည့်ခံပွဲ ကျင်းပခြင်း" }
+      ],
+      guests: [
+        { code: "g1", name: "ဦးကျော်ကျော် နှင့် မိသားစု" },
+        { code: "g2", name: "ဒေါ်စုစု နှင့် မိသားစု" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let lang = "my";
+    const params = new URLSearchParams(window.location.search);
+    const viewMode = params.get("view") || "guest";
+    const guestParam = params.get("g");
+    const directName = params.get("to");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyFormatAndTheme() {
+      document.documentElement.style.setProperty("--primary", state.primaryColor);
+      document.documentElement.style.setProperty("--font-main", state.font);
+
+      const fmt = INVITE_FORMATS.find(f => f.id === Number(state.formatId)) || INVITE_FORMATS[0];
+      const card = document.getElementById("formalCard");
+      card.style.border = fmt.border;
+      card.style.outline = fmt.outline;
+      card.style.outlineOffset = fmt.outline === "none" ? "0" : "-7px";
+      card.style.borderRadius = fmt.radius;
+      card.style.background = fmt.bg;
+      card.style.textAlign = fmt.align;
+    }
+
+    function calcBilling() {
+      const total = state.guests.length;
+      const extra = Math.max(0, total - FREE_LIMIT);
+      const due = extra * Number(state.pricePerExtra || 0);
+      return { total, extra, due };
+    }
+
+    function renderGuestView() {
+      const matched = state.guests.find(g => g.code === guestParam);
+      const guestDisplay = directName || (matched && matched.name) || state.defaultGuest;
+
+      document.getElementById("coverPhoto").src = state.coverPhoto;
+      document.getElementById("venuePhoto1").src = state.coverPhoto;
+      document.getElementById("giftPhoto1").src = state.coverPhoto;
+
+      document.getElementById("vCoverTag").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Reception Invitation";
+      document.getElementById("vCoverCouple").textContent = state.groomName + " & " + state.brideName;
+      document.getElementById("vGuestPrefix").textContent = lang === "my" ? state.guestPrefixMy : state.guestPrefixEn;
+      document.getElementById("vGuestName").textContent = guestDisplay;
+      document.getElementById("vCoverVenue").textContent = state.metaPlace.split("\n")[0];
+      document.getElementById("vCoverDate").textContent = state.metaDate.replace(/\n/g, " ");
+
+      document.getElementById("vFormalTitle").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Invitation";
+      document.getElementById("vGroomParents").textContent = state.groomParents;
+      document.getElementById("vGroomName").textContent = state.groomName;
+      document.getElementById("vGroomCred").textContent = state.groomCred;
+      document.getElementById("vAndText").textContent = lang === "my" ? "နှင့်" : "&";
+      document.getElementById("vBrideParents").textContent = state.brideParents;
+      document.getElementById("vBrideName").textContent = state.brideName;
+      document.getElementById("vBrideCred").textContent = state.brideCred;
+      document.getElementById("vInviteLine").textContent = lang === "my" ? state.inviteLineMy : state.inviteLineEn;
+
+      document.getElementById("lblDate").textContent = lang === "my" ? "မင်္ဂလာနေ့ရက်" : "Date";
+      document.getElementById("lblTime").textContent = lang === "my" ? "မင်္ဂလာအချိန်" : "Time";
+      document.getElementById("lblPlace").textContent = lang === "my" ? "မင်္ဂလာနေရာ" : "Venue";
+      document.getElementById("vMetaDate").textContent = state.metaDate;
+      document.getElementById("vMetaTime").textContent = state.metaTime;
+      document.getElementById("vMetaPlace").textContent = state.metaPlace;
+
+      document.getElementById("vVenueDetail").textContent = state.metaPlace + "\n" + state.metaTime;
+      document.getElementById("vMapBtn").href = state.mapUrl || "#";
+      document.getElementById("vQrName").textContent = state.qrName;
+      document.getElementById("vQrPhone").textContent = state.qrPhone;
+
+      const schedBox = document.getElementById("guestScheduleList");
+      schedBox.innerHTML = "";
+      state.schedules.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "schedule-item";
+        div.innerHTML = `<div><div class="sched-time"></div><div class="sched-title"></div></div>`;
+        div.querySelector(".sched-time").textContent = item.time;
+        div.querySelector(".sched-title").textContent = item.title;
+        schedBox.appendChild(div);
+      });
+
+      const nav = document.getElementById("guestNav");
+      const schedBtn = document.getElementById("navBtnSchedule");
+      schedBtn.style.display = state.showSchedule ? "block" : "none";
+      nav.style.gridTemplateColumns = state.showSchedule ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+    }
+
+    function renderHostView() {
+      const fmtSel = document.getElementById("inFormatId");
+      fmtSel.innerHTML = "";
+      INVITE_FORMATS.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.name;
+        if (f.id === Number(state.formatId)) opt.selected = true;
+        fmtSel.appendChild(opt);
+      });
+
+      document.getElementById("inInviteLine").value = state.inviteLineMy;
+      document.getElementById("inCoverPhoto").value = state.coverPhoto;
+      document.getElementById("inGuestPrefix").value = state.guestPrefixMy;
+      document.getElementById("inDefaultGuest").value = state.defaultGuest;
+      document.getElementById("inGroomParents").value = state.groomParents;
+      document.getElementById("inGroomName").value = state.groomName;
+      document.getElementById("inGroomCred").value = state.groomCred;
+      document.getElementById("inBrideParents").value = state.brideParents;
+      document.getElementById("inBrideName").value = state.brideName;
+      document.getElementById("inBrideCred").value = state.brideCred;
+      document.getElementById("inMetaDate").value = state.metaDate;
+      document.getElementById("inMetaTime").value = state.metaTime;
+      document.getElementById("inMetaPlace").value = state.metaPlace;
+      document.getElementById("inMapUrl").value = state.mapUrl;
+      document.getElementById("inShowSchedule").checked = Boolean(state.showSchedule);
+      document.getElementById("inPrimaryColor").value = state.primaryColor;
+      document.getElementById("inFont").value = state.font;
+      document.getElementById("inQrName").value = state.qrName;
+      document.getElementById("inQrPhone").value = state.qrPhone;
+
+      const hostSched = document.getElementById("hostScheduleList");
+      hostSched.innerHTML = "";
+      state.schedules.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "schedule-item";
+        const info = document.createElement("div");
+        info.innerHTML = `<div class="sched-time"></div><div class="sched-title"></div>`;
+        info.querySelector(".sched-time").textContent = s.time;
+        info.querySelector(".sched-title").textContent = s.title;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-danger";
+        del.textContent = "ဖျက်မည်";
+        del.onclick = () => {
+          state.schedules.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+        row.appendChild(info);
+        row.appendChild(del);
+        hostSched.appendChild(row);
+      });
+
+      const b = calcBilling();
+      document.getElementById("hostBillingSummary").textContent =
+        b.extra === 0
+          ? `လက်ရှိ ${b.total} / ${FREE_LIMIT} ဦး (Free Plan)`
+          : `လက်ရှိ ${b.total} ဦး (၃၀ ကျော် ${b.extra} ဦး — ကျသင့်ငွေ ${b.due.toLocaleString()} MMK)`;
+
+      const gList = document.getElementById("hostGuestList");
+      gList.innerHTML = "";
+      state.guests.forEach((g, idx) => {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+        const label = document.createElement("span");
+        label.textContent = g.name;
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "5px";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-soft";
+        copyBtn.style.padding = "4px 8px";
+        copyBtn.style.fontSize = "11px";
+        copyBtn.textContent = "Link Copy";
+        copyBtn.onclick = () => {
+          const base = window.location.origin + window.location.pathname;
+          const url = `${base}?g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(g.name)}`;
+          navigator.clipboard?.writeText(url);
+          alert("Copied:\n" + url);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "×";
+        delBtn.onclick = () => {
+          state.guests.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(label);
+        row.appendChild(actions);
+        gList.appendChild(row);
+      });
+    }
+
+    function renderMonitorView() {
+      const b = calcBilling();
+      document.getElementById("mTotalGuests").textContent = b.total;
+      document.getElementById("mExtraGuests").textContent = b.extra;
+      document.getElementById("mAmountDue").textContent = b.due.toLocaleString();
+      document.getElementById("inPricePerExtra").value = state.pricePerExtra;
+    }
+
+    function renderAll() {
+      applyFormatAndTheme();
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + (viewMode === "host" || viewMode === "monitor" ? viewMode : "guest")).classList.add("active");
+      document.getElementById("guestNav").style.display = viewMode === "guest" ? "grid" : "none";
+      document.getElementById("roleBadge").textContent =
+        viewMode === "monitor" ? "Monitor Side" : viewMode === "host" ? "Host Side" : "Guest Side";
+
+      renderGuestView();
+      if (viewMode === "host") renderHostView();
+      if (viewMode === "monitor") renderMonitorView();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sec = btn.dataset.sec;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".guest-section").forEach(s => s.classList.toggle("active", s.id === "gsec-" + sec));
+        window.scrollTo(0, 0);
+      });
+    });
+
+    document.getElementById("btnMy").onclick = () => {
+      lang = "my";
+      document.getElementById("btnMy").classList.add("active");
+      document.getElementById("btnEn").classList.remove("active");
+      renderGuestView();
+    };
+    document.getElementById("btnEn").onclick = () => {
+      lang = "en";
+      document.getElementById("btnEn").classList.add("active");
+      document.getElementById("btnMy").classList.remove("active");
+      renderGuestView();
+    };
+
+    document.getElementById("inCoverPhotoFile").addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        document.getElementById("inCoverPhoto").value = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnSaveHost").onclick = () => {
+      state.formatId = Number(document.getElementById("inFormatId").value) || 1;
+      state.inviteLineMy = document.getElementById("inInviteLine").value;
+      state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_STATE.coverPhoto;
+      state.guestPrefixMy = document.getElementById("inGuestPrefix").value.trim();
+      state.defaultGuest = document.getElementById("inDefaultGuest").value.trim();
+      state.groomParents = document.getElementById("inGroomParents").value.trim();
+      state.groomName = document.getElementById("inGroomName").value.trim();
+      state.groomCred = document.getElementById("inGroomCred").value;
+      state.brideParents = document.getElementById("inBrideParents").value.trim();
+      state.brideName = document.getElementById("inBrideName").value.trim();
+      state.brideCred = document.getElementById("inBrideCred").value;
+      state.metaDate = document.getElementById("inMetaDate").value;
+      state.metaTime = document.getElementById("inMetaTime").value;
+      state.metaPlace = document.getElementById("inMetaPlace").value;
+      state.mapUrl = document.getElementById("inMapUrl").value.trim();
+      state.showSchedule = document.getElementById("inShowSchedule").checked;
+      state.primaryColor = document.getElementById("inPrimaryColor").value;
+      state.font = document.getElementById("inFont").value;
+      state.qrName = document.getElementById("inQrName").value.trim();
+      state.qrPhone = document.getElementById("inQrPhone").value.trim();
+      saveState();
+      renderAll();
+      alert("သိမ်းဆည်းပြီးပါပြီ။");
+    };
+
+    document.getElementById("btnPreviewGuest").onclick = () => {
+      window.open(window.location.origin + window.location.pathname, "_blank");
+    };
+
+    document.getElementById("btnAddSched").onclick = () => {
+      const time = document.getElementById("newSchedTime").value.trim();
+      const title = document.getElementById("newSchedTitle").value.trim();
+      if (!time || !title) return;
+      state.schedules.push({ time, title });
+      document.getElementById("newSchedTime").value = "";
+      document.getElementById("newSchedTitle").value = "";
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("btnAddGuest").onclick = () => {
+      const name = document.getElementById("newGuestName").value.trim();
+      if (!name) return;
+      state.guests.push({ code: "g" + Date.now().toString(36), name });
+      document.getElementById("newGuestName").value = "";
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("btnSaveRate").onclick = () => {
+      state.pricePerExtra = Math.max(0, Number(document.getElementById("inPricePerExtra").value) || 0);
+      saveState();
+      renderAll();
+      alert("နှုန်းထား သိမ်းပြီးပါပြီ။");
+    };
+
+    document.getElementById("btnCopyQr").onclick = () => {
+      navigator.clipboard?.writeText(state.qrPhone);
+      alert("Copied: " + state.qrPhone);
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
