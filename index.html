@@ -318,3 +318,916 @@
       padding: 8px;
       border-radius: 12px;
       border: 1px solid var(--border);
+      margin: 10px auto;
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--white);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 4px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .nav-btn.active {
+      background: var(--soft);
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="wedding-music.mp3" loop></audio>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="lang-pill">
+        <button type="button" class="lang-btn active" id="btnMy">မြန်မာ</button>
+        <button type="button" class="lang-btn" id="btnEn">EN</button>
+      </div>
+
+      <!-- Monitor Side မှာသာ Side ပြောင်းခလုတ်များ မြင်ရမည် -->
+      <div id="monitorBar" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;">
+        <a class="btn btn-soft" style="padding:4px 9px;font-size:11px;" href="?view=monitor">Monitor</a>
+        <a class="btn btn-soft" style="padding:4px 9px;font-size:11px;" href="?view=host">Host</a>
+        <a class="btn btn-gold" style="padding:4px 9px;font-size:11px;" href="?view=guest">Guest</a>
+      </div>
+
+      <span class="role-label" id="roleBadge">Guest</span>
+    </header>
+
+    <!-- ================= 1. GUEST SIDE (ကြည့်ရုံသီးသန့်) ================= -->
+    <main id="panel-guest" class="view-panel active">
+      <section id="gsec-invite" class="guest-section active">
+        <div class="cover-card">
+          <img id="coverPhoto" class="cover-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80" alt="Wedding Cover" />
+          <div class="cover-overlay">
+            <div class="cover-tag" id="vCoverTag"></div>
+            <div class="cover-couple" id="vCoverCouple"></div>
+            <div class="guest-name-box">
+              <div class="guest-prefix" id="vGuestPrefix"></div>
+              <div class="guest-display" id="vGuestName"></div>
+            </div>
+            <div class="cover-venue" id="vCoverVenue"></div>
+            <div class="cover-date" id="vCoverDate"></div>
+          </div>
+        </div>
+
+        <article class="formal-card" id="formalCard">
+          <div class="formal-heading" id="vFormalTitle"></div>
+          <div class="divider-line"></div>
+
+          <div class="parents-line" id="vGroomParents"></div>
+          <div class="person-name" id="vGroomName"></div>
+          <div class="person-cred" id="vGroomCred"></div>
+
+          <div class="and-mark" id="vAndText">နှင့်</div>
+
+          <div class="parents-line" id="vBrideParents"></div>
+          <div class="person-name" id="vBrideName"></div>
+          <div class="person-cred" id="vBrideCred"></div>
+
+          <div class="invite-line" id="vInviteLine"></div>
+
+          <table class="meta-table">
+            <tr>
+              <td class="meta-label" id="lblDate"></td>
+              <td id="vMetaDate"></td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="lblTime"></td>
+              <td id="vMetaTime"></td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="lblPlace"></td>
+              <td id="vMetaPlace"></td>
+            </tr>
+          </table>
+        </article>
+      </section>
+
+      <section id="gsec-schedule" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vSchedHeading"></div>
+          <div id="guestScheduleList"></div>
+        </div>
+      </section>
+
+      <section id="gsec-venue" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vVenueHeading"></div>
+          <div class="couple-gallery">
+            <img id="venuePhoto1" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600&auto=format&fit=crop&q=80" alt="Couple Venue 1" />
+            <img id="venuePhoto2" src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80" alt="Couple Venue 2" />
+          </div>
+          <p id="vVenueDetail" style="font-size:14px;line-height:1.75;margin-bottom:14px;white-space:pre-line;"></p>
+          <a id="vMapBtn" href="#" target="_blank" rel="noopener" class="btn btn-gold"></a>
+        </div>
+      </section>
+
+      <section id="gsec-gift" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vGiftHeading"></div>
+          <div class="couple-gallery">
+            <img id="giftPhoto1" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600&auto=format&fit=crop&q=80" alt="Couple Gift 1" />
+            <img id="giftPhoto2" src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80" alt="Couple Gift 2" />
+          </div>
+          <div class="qr-wrap">
+            <img id="vQrImg" class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456" alt="Gift QR" />
+            <div id="vQrName" style="font-weight:800;font-size:14px;line-height:1.5;"></div>
+            <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span id="vQrPhone" style="background:#fff;padding:6px 12px;border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:13px;"></span>
+              <button type="button" class="btn btn-gold" id="btnCopyQr">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= 2. HOST SIDE ================= -->
+    <main id="panel-host" class="view-panel">
+      <div class="card">
+        <div class="card-title" id="hTitleMain"></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <a class="btn btn-soft" id="btnOpenGuestLink" href="?view=guest" target="_blank"></a>
+          <button type="button" class="btn btn-gold" id="btnSaveHost"></button>
+        </div>
+
+        <label class="field-label" id="hLblFormat"></label>
+        <select id="inFormatId" class="form-select"></select>
+
+        <label class="field-label" id="hLblInviteLine"></label>
+        <textarea id="inInviteLine" rows="2"></textarea>
+
+        <label class="field-label" id="hLblCoverPhoto"></label>
+        <input id="inCoverPhoto" type="text" />
+        <input id="inCoverPhotoFile" type="file" accept="image/*" style="margin-top:6px;" />
+
+        <label class="field-label" id="hLblVenuePhotos"></label>
+        <input id="inVenuePhoto1" type="text" placeholder="Venue Photo 1 URL" />
+        <input id="inVenuePhoto1File" type="file" accept="image/*" style="margin-top:6px;" />
+        <input id="inVenuePhoto2" type="text" placeholder="Venue Photo 2 URL" style="margin-top:8px;" />
+        <input id="inVenuePhoto2File" type="file" accept="image/*" style="margin-top:6px;" />
+
+        <label class="field-label" id="hLblGiftPhotos"></label>
+        <input id="inGiftPhoto1" type="text" placeholder="Gift Photo 1 URL" />
+        <input id="inGiftPhoto1File" type="file" accept="image/*" style="margin-top:6px;" />
+        <input id="inGiftPhoto2" type="text" placeholder="Gift Photo 2 URL" style="margin-top:8px;" />
+        <input id="inGiftPhoto2File" type="file" accept="image/*" style="margin-top:6px;" />
+
+        <label class="field-label" id="hLblQrPhoto"></label>
+        <input id="inQrPhoto" type="text" placeholder="QR Image URL" />
+        <input id="inQrPhotoFile" type="file" accept="image/*" style="margin-top:6px;" />
+
+        <label class="field-label" id="hLblDefaultGuest"></label>
+        <input id="inDefaultGuest" type="text" />
+
+        <label class="field-label" id="hLblGroomParents"></label>
+        <input id="inGroomParents" type="text" />
+        <label class="field-label" id="hLblGroomName"></label>
+        <input id="inGroomName" type="text" />
+        <label class="field-label" id="hLblGroomCred"></label>
+        <textarea id="inGroomCred" rows="2"></textarea>
+
+        <label class="field-label" id="hLblBrideParents"></label>
+        <input id="inBrideParents" type="text" />
+        <label class="field-label" id="hLblBrideName"></label>
+        <input id="inBrideName" type="text" />
+        <label class="field-label" id="hLblBrideCred"></label>
+        <textarea id="inBrideCred" rows="2"></textarea>
+
+        <label class="field-label" id="hLblDate"></label>
+        <input id="inMetaDate" type="text" />
+        <label class="field-label" id="hLblTime"></label>
+        <input id="inMetaTime" type="text" />
+        <label class="field-label" id="hLblPlace"></label>
+        <textarea id="inMetaPlace" rows="2"></textarea>
+        <label class="field-label" id="hLblMap"></label>
+        <input id="inMapUrl" type="text" />
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="hTitleSched"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;line-height:1.5;">
+          <input type="checkbox" id="inShowSchedule" style="width:auto;margin:0;" />
+          <span id="hLblShowSched"></span>
+        </label>
+        <div id="hostScheduleList"></div>
+        <label class="field-label" id="hLblNewSchedTime"></label>
+        <input id="newSchedTime" type="text" />
+        <label class="field-label" id="hLblNewSchedTitle"></label>
+        <input id="newSchedTitle" type="text" />
+        <button type="button" class="btn btn-gold" id="btnAddSched" style="margin-top:10px;width:100%;"></button>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="hTitleGuests"></div>
+        <div id="hostBillingSummary" style="font-size:13px;font-weight:700;margin-bottom:8px;line-height:1.5;"></div>
+        <label class="field-label" id="hLblNewGuest"></label>
+        <input id="newGuestName" type="text" />
+        <button type="button" class="btn btn-gold" id="btnAddGuest" style="margin-top:10px;width:100%;"></button>
+        <div id="hostGuestList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="hTitleStyle"></div>
+        <label class="field-label" id="hLblColor"></label>
+        <input id="inPrimaryColor" type="color" style="height:38px;padding:2px;" />
+        <label class="field-label" id="hLblFont"></label>
+        <select id="inFont" class="form-select">
+          <option value="'Noto Serif Myanmar', 'Noto Sans Myanmar', serif">Noto Serif Myanmar</option>
+          <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar</option>
+          <option value="'Padauk', sans-serif">Padauk</option>
+          <option value="'Playfair Display', 'Noto Serif Myanmar', serif">Playfair Display</option>
+          <option value="'Cormorant Garamond', 'Noto Serif Myanmar', serif">Cormorant Garamond</option>
+          <option value="'Cinzel', 'Noto Serif Myanmar', serif">Cinzel</option>
+        </select>
+        <label class="field-label" id="hLblQrInfo"></label>
+        <input id="inQrName" type="text" />
+        <input id="inQrPhone" type="text" style="margin-top:8px;" />
+      </div>
+    </main>
+
+    <!-- ================= 3. MONITOR SIDE ================= -->
+    <main id="panel-monitor" class="view-panel">
+      <div class="card">
+        <div class="card-title" id="mTitle"></div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="mTotalGuests">0</div>
+            <div class="stat-lbl" id="mLblTotal"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="mExtraGuests">0</div>
+            <div class="stat-lbl" id="mLblExtra"></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="mAmountDue">0</div>
+            <div class="stat-lbl" id="mLblDue"></div>
+          </div>
+        </div>
+
+        <label class="field-label" id="mLblRate"></label>
+        <input id="inPricePerExtra" type="number" min="0" step="100" />
+        <button type="button" class="btn btn-gold" id="btnSaveRate" style="margin-top:10px;"></button>
+      </div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="guestNav">
+    <button type="button" class="nav-btn active" id="bnavInvite" data-sec="invite"></button>
+    <button type="button" class="nav-btn" id="navBtnSchedule" data-sec="schedule"></button>
+    <button type="button" class="nav-btn" id="bnavVenue" data-sec="venue"></button>
+    <button type="button" class="nav-btn" id="bnavGift" data-sec="gift"></button>
+  </nav>
+
+  <script>
+    const FREE_LIMIT = 30;
+    const STORAGE_KEY = "mm_wedding_app_v6";
+    const DEFAULT_PHOTO_1 = "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80";
+    const DEFAULT_PHOTO_2 = "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80";
+    const DEFAULT_QR = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456";
+
+    const INVITE_FORMATS = [
+      { id: 1,  name: "01. Myanmar Classic / မြန်မာဂန္ထဝင်", border: "2px solid var(--primary)", outline: "3px double var(--border)", radius: "18px", bg: "linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%)" },
+      { id: 2,  name: "02. Royal Gold / ရွှေဝါရောင်တော်ဝင်", border: "3px solid #eab308", outline: "2px solid #fef08a", radius: "20px", bg: "linear-gradient(180deg, #fefce8 0%, #ffffff 100%)" },
+      { id: 3,  name: "03. Pure White / အဖြူကြည်", border: "1.5px solid #e5e7eb", outline: "none", radius: "16px", bg: "#ffffff" },
+      { id: 4,  name: "04. Soft Petals / ရွှေမှုန်နုနု", border: "2px dashed #eab308", outline: "none", radius: "18px", bg: "linear-gradient(180deg, #fffef5 0%, #fef9c3 100%)" },
+      { id: 5,  name: "05. Double Frame / နှစ်ထပ်ဘောင်", border: "2px solid #ca8a04", outline: "4px double #fde047", radius: "14px", bg: "#fffef9" },
+      { id: 6,  name: "06. Modern Pill / ခေတ်မီဘောင်", border: "1.5px solid var(--primary)", outline: "none", radius: "24px", bg: "#ffffff" },
+      { id: 7,  name: "07. Warm Cream / ဝါနုရောင်", border: "2px solid #facc15", outline: "none", radius: "18px", bg: "#fefce8" },
+      { id: 8,  name: "08. Sunbeam / ရွှေအလင်းတန်း", border: "2.5px solid #eab308", outline: "none", radius: "20px", bg: "radial-gradient(circle at top, #fef9c3 0%, #ffffff 70%)" },
+      { id: 9,  name: "09. Heritage / အစဉ်အလာဟန်", border: "2px solid #b45309", outline: "2px dashed #fde68a", radius: "16px", bg: "#fffdf7" },
+      { id: 10, name: "10. Ridge Scroll / စာလွှာဘောင်", border: "3px ridge #eab308", outline: "none", radius: "12px", bg: "#fffef5" },
+      { id: 11, name: "11. Dotted Grace / ရွှေစက်ဘောင်", border: "2px solid #eab308", outline: "3px dotted #fde047", radius: "18px", bg: "#ffffff" },
+      { id: 12, name: "12. Crimson & Gold / အနီရွှေဟန်", border: "2px solid #7f1d1d", outline: "2px solid #fde047", radius: "16px", bg: "#fffef9" },
+      { id: 13, name: "13. Joyful Card / ကြည်နူးဟန်", border: "2px solid #f59e0b", outline: "none", radius: "22px", bg: "linear-gradient(180deg, #ffffff 0%, #fefce8 100%)" },
+      { id: 14, name: "14. Gold Plaque / ရွှေပြားဟန်", border: "2.5px solid #ca8a04", outline: "none", radius: "10px", bg: "#fefce8" },
+      { id: 15, name: "15. Gallery Frame / ပန်းချီဘောင်", border: "4px groove #eab308", outline: "none", radius: "14px", bg: "#ffffff" },
+      { id: 16, name: "16. Serene White / အေးချမ်းဟန်", border: "1.5px solid #eab308", outline: "none", radius: "20px", bg: "#fffef7" },
+      { id: 17, name: "17. Ceremony Gold / အခမ်းအနားဟန်", border: "2px solid #eab308", outline: "2px solid #fef08a", radius: "16px", bg: "#ffffff" },
+      { id: 18, name: "18. Dashed Joy / ကြည်နူးဘောင်", border: "2px dashed #ca8a04", outline: "none", radius: "20px", bg: "#fefce8" },
+      { id: 19, name: "19. Palace Double / ရွှေနန်းတော်", border: "3px double #b45309", outline: "none", radius: "16px", bg: "#fffdf7" },
+      { id: 20, name: "20. Grand Classic / ဂန္ထဝင်အပြည့်", border: "2px solid #eab308", outline: "3px double #fde047", radius: "18px", bg: "#ffffff" }
+    ];
+
+    const DEFAULT_STATE = {
+      formatId: 1,
+      showSchedule: false,
+      primaryColor: "#eab308",
+      font: "'Noto Serif Myanmar', 'Noto Sans Myanmar', serif",
+      pricePerExtra: 1000,
+      coverPhoto: DEFAULT_PHOTO_1,
+      venuePhoto1: DEFAULT_PHOTO_1,
+      venuePhoto2: DEFAULT_PHOTO_2,
+      giftPhoto1: DEFAULT_PHOTO_1,
+      giftPhoto2: DEFAULT_PHOTO_2,
+      qrPhoto: DEFAULT_QR,
+      guestPrefixMy: "လေးစားစွာ ဖိတ်ကြားအပ်သော",
+      guestPrefixEn: "Cordially Inviting",
+      defaultGuestMy: "ဧည့်သည်တော်ကြီး နှင့် မိသားစု",
+      defaultGuestEn: "Honored Guest & Family",
+      groomParentsMy: "ဦးထွန်းဝင်း + (ဒေါ်မေရီပြုံး) တို့၏ သားငယ်",
+      groomParentsEn: "Son of U Tun Win & (Daw May Yee Pyone)",
+      groomNameMy: "မောင်သန်းထိုက်",
+      groomNameEn: "Mg Than Htike",
+      groomCredMy: "B.C.Sc (UCSY), B.Sc (BIT) Hons\nMarketing Manager (Yangoods)",
+      groomCredEn: "B.C.Sc (UCSY), B.Sc (BIT) Hons\nMarketing Manager (Yangoods)",
+      brideParentsMy: "ဦးဉာဏ်စိန် + ဒေါ်ချိုချိုမြင့် တို့၏ သမီးငယ်",
+      brideParentsEn: "Daughter of U Nyan Sein & Daw Cho Cho Myint",
+      brideNameMy: "မအိအိဖြိုး",
+      brideNameEn: "Ma Ei Ei Phyo",
+      brideCredMy: "B.C.Sc (UCSY), Post Graduate Diploma in Web Engineering\nSales Executive (KDDI Myanmar)",
+      brideCredEn: "B.C.Sc (UCSY), Post Graduate Diploma in Web Engineering\nSales Executive (KDDI Myanmar)",
+      inviteLineMy: "တို့၏ “မင်္ဂလာဧည့်ခံပွဲ” သို့ ကြွရောက်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။",
+      inviteLineEn: "cordially request the honor of your presence at their Wedding Reception.",
+      metaDateMy: "၁၃၈၁ ခုနှစ်၊ တန်ခူးလဆန်း (၁၂) ရက်၊\n၄.၄.၂၀၂၀ (စနေနေ့)။",
+      metaDateEn: "April 4, 2020 (Saturday)",
+      metaTimeMy: "နံနက် (၉:၀၀) နာရီ မှ (၁၁:၀၀) နာရီ ထိ။",
+      metaTimeEn: "9:00 AM – 11:00 AM",
+      metaPlaceMy: "မင်းကွန်းတိပိဋက ကျောင်းတော်ကြီး၊ ရွှေရတုခန်းမ\nစကားဝါလမ်း၊ ဒဂုံမြို့နယ် (တော်ဝင်စင်တာအနီး)။",
+      metaPlaceEn: "Shwe Ya Tu Hall, Dagon Township, Yangon",
+      mapUrl: "https://maps.google.com/?q=Dagon+Township+Yangon",
+      qrName: "U Than Htike / Ma Ei Ei Phyo",
+      qrPhone: "09 795 123 456",
+      schedules: [
+        { timeMy: "နံနက် (၉:၀၀) နာရီ", timeEn: "9:00 AM", titleMy: "မင်္ဂလာအခမ်းအနား စတင်ခြင်း", titleEn: "Ceremony Begins" },
+        { timeMy: "နံနက် (၁၀:၀၀) နာရီ", timeEn: "10:00 AM", titleMy: "မင်္ဂလာဧည့်ခံပွဲ ကျင်းပခြင်း", titleEn: "Wedding Reception" }
+      ],
+      guests: [
+        { code: "g1", nameMy: "ဦးကျော်ကျော် နှင့် မိသားစု", nameEn: "U Kyaw Kyaw & Family" },
+        { code: "g2", nameMy: "ဒေါ်စုစု နှင့် မိသားစု", nameEn: "Daw Su Su & Family" }
+      ]
+    };
+
+    const UI_I18N = {
+      my: {
+        roleGuest: "ဧည့်သည်မြင်ကွင်း",
+        roleHost: "ဖိတ်စာပေးသူ",
+        roleMonitor: "ဖန်တီးသူ",
+        coverTag: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
+        formalTitle: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
+        andText: "နှင့်",
+        lblDate: "မင်္ဂလာနေ့ရက်",
+        lblTime: "မင်္ဂလာအချိန်",
+        lblPlace: "မင်္ဂလာနေရာ",
+        schedHeading: "မင်္ဂလာအစီအစဉ်",
+        venueHeading: "မင်္ဂလာနေရာ နှင့် သတို့သား/သတို့သမီး ဓာတ်ပုံများ",
+        mapBtn: "Google Maps ဖြင့် ကြည့်ရန်",
+        giftHeading: "မေတ္တာလက်ဖွဲ့ QR နှင့် သတို့သား/သတို့သမီး ဓာတ်ပုံများ",
+        bnavInvite: "ဖိတ်စာ",
+        bnavSchedule: "အစီအစဉ်",
+        bnavVenue: "နေရာ",
+        bnavGift: "လက်ဖွဲ့ QR",
+        hTitleMain: "ဖိတ်စာ Format (၂၀) နှင့် အချက်အလက်ပြင်ဆင်ရန်",
+        openGuestLink: "ဧည့်သည်မြင်ကွင်း ဖွင့်ရန်",
+        saveHost: "သိမ်းဆည်းမည်",
+        hLblFormat: "ဖိတ်ကြားလွှာ Format ရွေးရန် (၂၀ မျိုး)",
+        hLblInviteLine: "ဖိတ်ခေါ်စာသား",
+        hLblCoverPhoto: "ဖိတ်စာ ရှေ့မျက်နှာဖုံး ဓာတ်ပုံ",
+        hLblVenuePhotos: "နေရာ (Venue) ဓာတ်ပုံ ၂ ပုံ",
+        hLblGiftPhotos: "လက်ဖွဲ့ QR ဘေး သတို့သား/သတို့သမီး ဓာတ်ပုံ ၂ ပုံ",
+        hLblQrPhoto: "လက်ဖွဲ့ QR ပုံ",
+        hLblDefaultGuest: "ပုံမှန်ဖွင့်ချိန် ပြမည့် ဧည့်သည်နာမည်",
+        hLblGroomParents: "သတို့သား မိဘအမည်",
+        hLblGroomName: "သတို့သား အမည်",
+        hLblGroomCred: "သတို့သား ပညာအရည်အချင်း / အလုပ်အကိုင်",
+        hLblBrideParents: "သတို့သမီး မိဘအမည်",
+        hLblBrideName: "သတို့သမီး အမည်",
+        hLblBrideCred: "သတို့သမီး ပညာအရည်အချင်း / အလုပ်အကိုင်",
+        hLblDate: "မင်္ဂလာနေ့ရက်",
+        hLblTime: "မင်္ဂလာအချိန်",
+        hLblPlace: "ကျင်းပမယ့်နေရာ",
+        hLblMap: "Google Maps Link",
+        hTitleSched: "အစီအစဉ် Tab ပြ/ဖျောက် နှင့် ပြင်ဆင်ရန်",
+        hLblShowSched: "အောက်ခြေ Menu တွင် «အစီအစဉ်» Tab ပြသမည်",
+        hLblNewSchedTime: "အချိန်အသစ်",
+        hLblNewSchedTitle: "အစီအစဉ် ခေါင်းစဉ်",
+        btnAddSched: "အစီအစဉ် ထပ်ထည့်မည်",
+        hTitleGuests: "ဧည့်သည်စာရင်း (၃၀ အထိ Free / ၃၀ ကျော် Paid)",
+        hLblNewGuest: "ဖိတ်ခံရမယ့်သူ နာမည်",
+        btnAddGuest: "ဧည့်သည်ထည့်ပြီး Private Link ထုတ်မည်",
+        hTitleStyle: "အရောင်၊ Font နှင့် လက်ဖွဲ့အကောင့်",
+        hLblColor: "အဓိကအရောင်",
+        hLblFont: "Font ရွေးရန်",
+        hLblQrInfo: "လက်ဖွဲ့ အကောင့်အမည် နှင့် ဖုန်းနံပါတ်",
+        mTitle: "ဖန်တီးသူ Monitoring Dashboard",
+        mLblTotal: "စုစုပေါင်းဧည့်သည်",
+        mLblExtra: "၃၀ ကျော်ဦးရေ",
+        mLblDue: "ကျသင့်ငွေ (MMK)",
+        mLblRate: "ဧည့်သည် ၃၀ ကျော်လျှင် ၁ ဦးနှုန်းထား (MMK)",
+        btnSaveRate: "နှုန်းထား သိမ်းဆည်းမည်"
+      },
+      en: {
+        roleGuest: "Guest View",
+        roleHost: "Host View",
+        roleMonitor: "Monitor View",
+        coverTag: "Wedding Reception Invitation",
+        formalTitle: "Wedding Invitation",
+        andText: "&",
+        lblDate: "Date",
+        lblTime: "Time",
+        lblPlace: "Venue",
+        schedHeading: "Wedding Schedule",
+        venueHeading: "Venue & Couple Photos",
+        mapBtn: "Open in Google Maps",
+        giftHeading: "Wedding Gift QR & Couple Photos",
+        bnavInvite: "Invite",
+        bnavSchedule: "Schedule",
+        bnavVenue: "Venue",
+        bnavGift: "Gift QR",
+        hTitleMain: "Edit Invitation Format (20) & Details",
+        openGuestLink: "Open Guest View",
+        saveHost: "Save Changes",
+        hLblFormat: "Select Invitation Format (20 Styles)",
+        hLblInviteLine: "Invitation Message",
+        hLblCoverPhoto: "Cover Photo",
+        hLblVenuePhotos: "Venue Couple Photos (2 Images)",
+        hLblGiftPhotos: "Gift Section Couple Photos (2 Images)",
+        hLblQrPhoto: "Gift QR Image",
+        hLblDefaultGuest: "Default Guest Name",
+        hLblGroomParents: "Groom's Parents",
+        hLblGroomName: "Groom's Name",
+        hLblGroomCred: "Groom's Education / Occupation",
+        hLblBrideParents: "Bride's Parents",
+        hLblBrideName: "Bride's Name",
+        hLblBrideCred: "Bride's Education / Occupation",
+        hLblDate: "Wedding Date",
+        hLblTime: "Wedding Time",
+        hLblPlace: "Venue Address",
+        hLblMap: "Google Maps Link",
+        hTitleSched: "Schedule Tab & Items",
+        hLblShowSched: "Show «Schedule» Tab in bottom menu",
+        hLblNewSchedTime: "New Time",
+        hLblNewSchedTitle: "Schedule Title",
+        btnAddSched: "Add Schedule Item",
+        hTitleGuests: "Guest List (First 30 Free / 30+ Paid)",
+        hLblNewGuest: "Guest Name",
+        btnAddGuest: "Add Guest & Generate Link",
+        hTitleStyle: "Color, Font & Gift Account",
+        hLblColor: "Primary Color",
+        hLblFont: "Select Font",
+        hLblQrInfo: "Gift Account Name & Phone",
+        mTitle: "Creator Monitoring Dashboard",
+        mLblTotal: "Total Guests",
+        mLblExtra: "Over 30",
+        mLblDue: "Amount Due (MMK)",
+        mLblRate: "Rate per Extra Guest over 30 (MMK)",
+        btnSaveRate: "Save Rate"
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    let lang = "my";
+    const params = new URLSearchParams(window.location.search);
+    const viewMode = params.get("view") || "guest";
+    const guestParam = params.get("g");
+    const directName = params.get("to");
+
+    function pick(myVal, enVal) {
+      if (lang === "my") return myVal || enVal || "";
+      return enVal || myVal || "";
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyFormatAndTheme() {
+      document.documentElement.style.setProperty("--primary", state.primaryColor);
+      document.documentElement.style.setProperty("--font-main", state.font);
+      const fmt = INVITE_FORMATS.find(f => f.id === Number(state.formatId)) || INVITE_FORMATS[0];
+      const card = document.getElementById("formalCard");
+      card.style.border = fmt.border;
+      card.style.outline = fmt.outline;
+      card.style.outlineOffset = fmt.outline === "none" ? "0" : "-7px";
+      card.style.borderRadius = fmt.radius;
+      card.style.background = fmt.bg;
+    }
+
+    function calcBilling() {
+      const total = state.guests.length;
+      const extra = Math.max(0, total - FREE_LIMIT);
+      const due = extra * Number(state.pricePerExtra || 0);
+      return { total, extra, due };
+    }
+
+    function applyStaticLabels() {
+      const u = UI_I18N[lang];
+      document.getElementById("roleBadge").textContent =
+        viewMode === "monitor" ? u.roleMonitor : viewMode === "host" ? u.roleHost : u.roleGuest;
+
+      document.getElementById("vCoverTag").textContent = u.coverTag;
+      document.getElementById("vFormalTitle").textContent = u.formalTitle;
+      document.getElementById("vAndText").textContent = u.andText;
+      document.getElementById("lblDate").textContent = u.lblDate;
+      document.getElementById("lblTime").textContent = u.lblTime;
+      document.getElementById("lblPlace").textContent = u.lblPlace;
+      document.getElementById("vSchedHeading").textContent = u.schedHeading;
+      document.getElementById("vVenueHeading").textContent = u.venueHeading;
+      document.getElementById("vMapBtn").textContent = u.mapBtn;
+      document.getElementById("vGiftHeading").textContent = u.giftHeading;
+      document.getElementById("bnavInvite").textContent = u.bnavInvite;
+      document.getElementById("navBtnSchedule").textContent = u.bnavSchedule;
+      document.getElementById("bnavVenue").textContent = u.bnavVenue;
+      document.getElementById("bnavGift").textContent = u.bnavGift;
+
+      document.getElementById("hTitleMain").textContent = u.hTitleMain;
+      document.getElementById("btnOpenGuestLink").textContent = u.openGuestLink;
+      document.getElementById("btnSaveHost").textContent = u.saveHost;
+      document.getElementById("hLblFormat").textContent = u.hLblFormat;
+      document.getElementById("hLblInviteLine").textContent = u.hLblInviteLine;
+      document.getElementById("hLblCoverPhoto").textContent = u.hLblCoverPhoto;
+      document.getElementById("hLblVenuePhotos").textContent = u.hLblVenuePhotos;
+      document.getElementById("hLblGiftPhotos").textContent = u.hLblGiftPhotos;
+      document.getElementById("hLblQrPhoto").textContent = u.hLblQrPhoto;
+      document.getElementById("hLblDefaultGuest").textContent = u.hLblDefaultGuest;
+      document.getElementById("hLblGroomParents").textContent = u.hLblGroomParents;
+      document.getElementById("hLblGroomName").textContent = u.hLblGroomName;
+      document.getElementById("hLblGroomCred").textContent = u.hLblGroomCred;
+      document.getElementById("hLblBrideParents").textContent = u.hLblBrideParents;
+      document.getElementById("hLblBrideName").textContent = u.hLblBrideName;
+      document.getElementById("hLblBrideCred").textContent = u.hLblBrideCred;
+      document.getElementById("hLblDate").textContent = u.hLblDate;
+      document.getElementById("hLblTime").textContent = u.hLblTime;
+      document.getElementById("hLblPlace").textContent = u.hLblPlace;
+      document.getElementById("hLblMap").textContent = u.hLblMap;
+      document.getElementById("hTitleSched").textContent = u.hTitleSched;
+      document.getElementById("hLblShowSched").textContent = u.hLblShowSched;
+      document.getElementById("hLblNewSchedTime").textContent = u.hLblNewSchedTime;
+      document.getElementById("hLblNewSchedTitle").textContent = u.hLblNewSchedTitle;
+      document.getElementById("btnAddSched").textContent = u.btnAddSched;
+      document.getElementById("hTitleGuests").textContent = u.hTitleGuests;
+      document.getElementById("hLblNewGuest").textContent = u.hLblNewGuest;
+      document.getElementById("btnAddGuest").textContent = u.btnAddGuest;
+      document.getElementById("hTitleStyle").textContent = u.hTitleStyle;
+      document.getElementById("hLblColor").textContent = u.hLblColor;
+      document.getElementById("hLblFont").textContent = u.hLblFont;
+      document.getElementById("hLblQrInfo").textContent = u.hLblQrInfo;
+
+      document.getElementById("mTitle").textContent = u.mTitle;
+      document.getElementById("mLblTotal").textContent = u.mLblTotal;
+      document.getElementById("mLblExtra").textContent = u.mLblExtra;
+      document.getElementById("mLblDue").textContent = u.mLblDue;
+      document.getElementById("mLblRate").textContent = u.mLblRate;
+      document.getElementById("btnSaveRate").textContent = u.btnSaveRate;
+    }
+
+    function renderGuestView() {
+      const matched = state.guests.find(g => g.code === guestParam);
+      const guestDisplay = directName || (matched ? pick(matched.nameMy, matched.nameEn) : pick(state.defaultGuestMy, state.defaultGuestEn));
+      const groomN = pick(state.groomNameMy, state.groomNameEn);
+      const brideN = pick(state.brideNameMy, state.brideNameEn);
+      const dateTxt = pick(state.metaDateMy, state.metaDateEn);
+      const timeTxt = pick(state.metaTimeMy, state.metaTimeEn);
+      const placeTxt = pick(state.metaPlaceMy, state.metaPlaceEn);
+
+      document.getElementById("coverPhoto").src = state.coverPhoto;
+      document.getElementById("venuePhoto1").src = state.venuePhoto1;
+      document.getElementById("venuePhoto2").src = state.venuePhoto2;
+      document.getElementById("giftPhoto1").src = state.giftPhoto1;
+      document.getElementById("giftPhoto2").src = state.giftPhoto2;
+      document.getElementById("vQrImg").src = state.qrPhoto;
+
+      document.getElementById("vCoverCouple").textContent = groomN + " & " + brideN;
+      document.getElementById("vGuestPrefix").textContent = pick(state.guestPrefixMy, state.guestPrefixEn);
+      document.getElementById("vGuestName").textContent = guestDisplay;
+      document.getElementById("vCoverVenue").textContent = placeTxt.split("\n")[0];
+      document.getElementById("vCoverDate").textContent = dateTxt.replace(/\n/g, " ");
+
+      document.getElementById("vGroomParents").textContent = pick(state.groomParentsMy, state.groomParentsEn);
+      document.getElementById("vGroomName").textContent = groomN;
+      document.getElementById("vGroomCred").textContent = pick(state.groomCredMy, state.groomCredEn);
+      document.getElementById("vBrideParents").textContent = pick(state.brideParentsMy, state.brideParentsEn);
+      document.getElementById("vBrideName").textContent = brideN;
+      document.getElementById("vBrideCred").textContent = pick(state.brideCredMy, state.brideCredEn);
+      document.getElementById("vInviteLine").textContent = pick(state.inviteLineMy, state.inviteLineEn);
+
+      document.getElementById("vMetaDate").textContent = dateTxt;
+      document.getElementById("vMetaTime").textContent = timeTxt;
+      document.getElementById("vMetaPlace").textContent = placeTxt;
+
+      document.getElementById("vVenueDetail").textContent = placeTxt + "\n" + timeTxt;
+      document.getElementById("vMapBtn").href = state.mapUrl || "#";
+      document.getElementById("vQrName").textContent = state.qrName;
+      document.getElementById("vQrPhone").textContent = state.qrPhone;
+
+      const schedBox = document.getElementById("guestScheduleList");
+      schedBox.innerHTML = "";
+      state.schedules.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "schedule-item";
+        div.innerHTML = `<div><div class="sched-time"></div><div class="sched-title"></div></div>`;
+        div.querySelector(".sched-time").textContent = pick(item.timeMy, item.timeEn);
+        div.querySelector(".sched-title").textContent = pick(item.titleMy, item.titleEn);
+        schedBox.appendChild(div);
+      });
+
+      const nav = document.getElementById("guestNav");
+      const schedBtn = document.getElementById("navBtnSchedule");
+      schedBtn.style.display = state.showSchedule ? "block" : "none";
+      nav.style.gridTemplateColumns = state.showSchedule ? "repeat(4, 1fr)" : "repeat(3, 1fr)";
+    }
+
+    function renderHostView() {
+      const fmtSel = document.getElementById("inFormatId");
+      fmtSel.innerHTML = "";
+      INVITE_FORMATS.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.id;
+        opt.textContent = f.name;
+        if (f.id === Number(state.formatId)) opt.selected = true;
+        fmtSel.appendChild(opt);
+      });
+
+      document.getElementById("inInviteLine").value = pick(state.inviteLineMy, state.inviteLineEn);
+      document.getElementById("inCoverPhoto").value = state.coverPhoto;
+      document.getElementById("inVenuePhoto1").value = state.venuePhoto1;
+      document.getElementById("inVenuePhoto2").value = state.venuePhoto2;
+      document.getElementById("inGiftPhoto1").value = state.giftPhoto1;
+      document.getElementById("inGiftPhoto2").value = state.giftPhoto2;
+      document.getElementById("inQrPhoto").value = state.qrPhoto;
+      document.getElementById("inDefaultGuest").value = pick(state.defaultGuestMy, state.defaultGuestEn);
+      document.getElementById("inGroomParents").value = pick(state.groomParentsMy, state.groomParentsEn);
+      document.getElementById("inGroomName").value = pick(state.groomNameMy, state.groomNameEn);
+      document.getElementById("inGroomCred").value = pick(state.groomCredMy, state.groomCredEn);
+      document.getElementById("inBrideParents").value = pick(state.brideParentsMy, state.brideParentsEn);
+      document.getElementById("inBrideName").value = pick(state.brideNameMy, state.brideNameEn);
+      document.getElementById("inBrideCred").value = pick(state.brideCredMy, state.brideCredEn);
+      document.getElementById("inMetaDate").value = pick(state.metaDateMy, state.metaDateEn);
+      document.getElementById("inMetaTime").value = pick(state.metaTimeMy, state.metaTimeEn);
+      document.getElementById("inMetaPlace").value = pick(state.metaPlaceMy, state.metaPlaceEn);
+      document.getElementById("inMapUrl").value = state.mapUrl;
+      document.getElementById("inShowSchedule").checked = Boolean(state.showSchedule);
+      document.getElementById("inPrimaryColor").value = state.primaryColor;
+      document.getElementById("inFont").value = state.font;
+      document.getElementById("inQrName").value = state.qrName;
+      document.getElementById("inQrPhone").value = state.qrPhone;
+
+      const hostSched = document.getElementById("hostScheduleList");
+      hostSched.innerHTML = "";
+      state.schedules.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "schedule-item";
+        const info = document.createElement("div");
+        info.innerHTML = `<div class="sched-time"></div><div class="sched-title"></div>`;
+        info.querySelector(".sched-time").textContent = pick(s.timeMy, s.timeEn);
+        info.querySelector(".sched-title").textContent = pick(s.titleMy, s.titleEn);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-danger";
+        del.textContent = "×";
+        del.onclick = () => {
+          state.schedules.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+        row.appendChild(info);
+        row.appendChild(del);
+        hostSched.appendChild(row);
+      });
+
+      const b = calcBilling();
+      document.getElementById("hostBillingSummary").textContent =
+        b.extra === 0
+          ? (lang === "my" ? `လက်ရှိ ${b.total} / ${FREE_LIMIT} ဦး (Free Plan)` : `Current ${b.total} / ${FREE_LIMIT} Guests (Free Plan)`)
+          : (lang === "my"
+              ? `လက်ရှိ ${b.total} ဦး (၃၀ ကျော် ${b.extra} ဦး — ကျသင့်ငွေ ${b.due.toLocaleString()} MMK)`
+              : `Current ${b.total} Guests (${b.extra} Over 30 — Due ${b.due.toLocaleString()} MMK)`);
+
+      const gList = document.getElementById("hostGuestList");
+      gList.innerHTML = "";
+      state.guests.forEach((g, idx) => {
+        const gName = pick(g.nameMy, g.nameEn);
+        const row = document.createElement("div");
+        row.className = "guest-row";
+        const label = document.createElement("span");
+        label.textContent = gName;
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "5px";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-soft";
+        copyBtn.style.padding = "4px 8px";
+        copyBtn.style.fontSize = "11px";
+        copyBtn.textContent = "Link Copy";
+        copyBtn.onclick = () => {
+          const base = window.location.origin + window.location.pathname;
+          const url = `${base}?view=guest&g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(gName)}`;
+          navigator.clipboard?.writeText(url);
+          alert("Copied:\n" + url);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "×";
+        delBtn.onclick = () => {
+          state.guests.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(label);
+        row.appendChild(actions);
+        gList.appendChild(row);
+      });
+    }
+
+    function renderMonitorView() {
+      const b = calcBilling();
+      document.getElementById("mTotalGuests").textContent = b.total;
+      document.getElementById("mExtraGuests").textContent = b.extra;
+      document.getElementById("mAmountDue").textContent = b.due.toLocaleString();
+      document.getElementById("inPricePerExtra").value = state.pricePerExtra;
+    }
+
+    function renderAll() {
+      applyFormatAndTheme();
+      applyStaticLabels();
+
+      const activePanel = viewMode === "host" || viewMode === "monitor" ? viewMode : "guest";
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + activePanel).classList.add("active");
+      document.getElementById("monitorBar").style.display = viewMode === "monitor" ? "flex" : "none";
+      document.getElementById("guestNav").style.display = activePanel === "guest" ? "grid" : "none";
+
+      renderGuestView();
+      if (activePanel === "host") renderHostView();
+      if (activePanel === "monitor") renderMonitorView();
+    }
+
+    function bindFileToInput(fileInputId, targetInputId) {
+      document.getElementById(fileInputId).addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById(targetInputId).value = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    bindFileToInput("inCoverPhotoFile", "inCoverPhoto");
+    bindFileToInput("inVenuePhoto1File", "inVenuePhoto1");
+    bindFileToInput("inVenuePhoto2File", "inVenuePhoto2");
+    bindFileToInput("inGiftPhoto1File", "inGiftPhoto1");
+    bindFileToInput("inGiftPhoto2File", "inGiftPhoto2");
+    bindFileToInput("inQrPhotoFile", "inQrPhoto");
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sec = btn.dataset.sec;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".guest-section").forEach(s => s.classList.toggle("active", s.id === "gsec-" + sec));
+        window.scrollTo(0, 0);
+      });
+    });
+
+    document.getElementById("btnMy").onclick = () => {
+      lang = "my";
+      document.getElementById("btnMy").classList.add("active");
+      document.getElementById("btnEn").classList.remove("active");
+      renderAll();
+    };
+    document.getElementById("btnEn").onclick = () => {
+      lang = "en";
+      document.getElementById("btnEn").classList.add("active");
+      document.getElementById("btnMy").classList.remove("active");
+      renderAll();
+    };
+
+    document.getElementById("btnSaveHost").onclick = () => {
+      state.formatId = Number(document.getElementById("inFormatId").value) || 1;
+      state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_PHOTO_1;
+      state.venuePhoto1 = document.getElementById("inVenuePhoto1").value.trim() || DEFAULT_PHOTO_1;
+      state.venuePhoto2 = document.getElementById("inVenuePhoto2").value.trim() || DEFAULT_PHOTO_2;
+      state.giftPhoto1 = document.getElementById("inGiftPhoto1").value.trim() || DEFAULT_PHOTO_1;
+      state.giftPhoto2 = document.getElementById("inGiftPhoto2").value.trim() || DEFAULT_PHOTO_2;
+      state.qrPhoto = document.getElementById("inQrPhoto").value.trim() || DEFAULT_QR;
+
+      const invVal = document.getElementById("inInviteLine").value;
+      const defG = document.getElementById("inDefaultGuest").value.trim();
+      const gp = document.getElementById("inGroomParents").value.trim();
+      const gn = document.getElementById("inGroomName").value.trim();
+      const gc = document.getElementById("inGroomCred").value;
+      const bp = document.getElementById("inBrideParents").value.trim();
+      const bn = document.getElementById("inBrideName").value.trim();
+      const bc = document.getElementById("inBrideCred").value;
+      const md = document.getElementById("inMetaDate").value;
+      const mt = document.getElementById("inMetaTime").value;
+      const mp = document.getElementById("inMetaPlace").value;
+
+      if (lang === "my") {
+        state.inviteLineMy = invVal;
+        state.defaultGuestMy = defG;
+        state.groomParentsMy = gp;
+        state.groomNameMy = gn;
+        state.groomCredMy = gc;
+        state.brideParentsMy = bp;
+        state.brideNameMy = bn;
+        state.brideCredMy = bc;
+        state.metaDateMy = md;
+        state.metaTimeMy = mt;
+        state.metaPlaceMy = mp;
+      } else {
+        state.inviteLineEn = invVal;
+        state.defaultGuestEn = defG;
+        state.groomParentsEn = gp;
+        state.groomNameEn = gn;
+        state.groomCredEn = gc;
+        state.brideParentsEn = bp;
+        state.brideNameEn = bn;
+        state.brideCredEn = bc;
+        state.metaDateEn = md;
+        state.metaTimeEn = mt;
+        state.metaPlaceEn = mp;
+      }
+
+      state.mapUrl = document.getElementById("inMapUrl").value.trim();
+      state.showSchedule = document.getElementById("inShowSchedule").checked;
+      state.primaryColor = document.getElementById("inPrimaryColor").value;
+      state.font = document.getElementById("inFont").value;
+      state.qrName = document.getElementById("inQrName").value.trim();
+      state.qrPhone = document.getElementById("inQrPhone").value.trim();
+      saveState();
+      renderAll();
+      alert(lang === "my" ? "သိမ်းဆည်းပြီးပါပြီ။" : "Saved.");
+    };
+
+    document.getElementById("btnAddSched").onclick = () => {
+      const tVal = document.getElementById("newSchedTime").value.trim();
+      const titleVal = document.getElementById("newSchedTitle").value.trim();
+      if (!tVal || !titleVal) return;
+      state.schedules.push({
+        timeMy: tVal,
+        timeEn: tVal,
+        titleMy: titleVal,
+        titleEn: titleVal
+      });
+      document.getElementById("newSchedTime").value = "";
+      document.getElementById("newSchedTitle").value = "";
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("btnAddGuest").onclick = () => {
+      const gVal = document.getElementById("newGuestName").value.trim();
+      if (!gVal) return;
+      state.guests.push({
+        code: "g" + Date.now().toString(36),
+        nameMy: gVal,
+        nameEn: gVal
+      });
+      document.getElementById("newGuestName").value = "";
+      saveState();
+      renderAll();
+    };
+
+    document.getElementById("btnSaveRate").onclick = () => {
+      state.pricePerExtra = Math.max(0, Number(document.getElementById("inPricePerExtra").value) || 0);
+      saveState();
+      renderAll();
+      alert(lang === "my" ? "နှုန်းထား သိမ်းပြီးပါပြီ။" : "Rate saved.");
+    };
+
+    document.getElementById("btnCopyQr").onclick = () => {
+      navigator.clipboard?.writeText(state.qrPhone);
+      alert("Copied: " + state.qrPhone);
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
