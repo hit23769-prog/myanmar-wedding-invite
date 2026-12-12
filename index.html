@@ -36,7 +36,7 @@
       color: var(--ink);
       min-height: 100vh;
       padding-bottom: 96px;
-      line-height: 1.7;
+      line-height: 1.75;
       overflow-x: hidden;
     }
 
@@ -49,7 +49,7 @@
       box-shadow: 0 10px 30px rgba(161, 98, 7, 0.12);
     }
 
-    /* Host / Monitor Switch Bar (Hidden on Guest Side) */
+    /* Host & Monitor Switch Bar (Hidden on Guest Side) */
     .switch-bar {
       display: none;
       align-items: center;
@@ -152,7 +152,7 @@
       padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .cover-couple {
       font-size: 21px;
@@ -499,11 +499,9 @@
           <button type="button" class="btn btn-gold" id="btnSaveHost"></button>
         </div>
 
-        <!-- 50+ ရွေးချယ်စရာ Format / Style -->
         <label class="field-label" id="hLblFormat50"></label>
         <select id="inFormat50Id" class="form-select"></select>
 
-        <!-- ဖုန်းထဲက Audio File ရွေးတင်ရန် -->
         <label class="field-label" id="hLblMusicFile"></label>
         <input id="inMusicFile" type="file" accept="audio/*" />
         <div id="musicStatusText" style="font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;"></div>
@@ -635,12 +633,11 @@
 
   <script>
     const FREE_LIMIT = 30;
-    const STORAGE_KEY = "mm_wedding_app_v7";
+    const STORAGE_KEY = "mm_wedding_app_v8";
     const DEFAULT_PHOTO_1 = "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80";
     const DEFAULT_PHOTO_2 = "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&auto=format&fit=crop&q=80";
     const DEFAULT_QR = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456";
 
-    // ရွေးချယ်စရာ ၅၂ မျိုး ထည့်သွင်းထားပါတယ်
     const FORMATS_52 = Array.from({ length: 52 }, (_, idx) => {
       const n = idx + 1;
       const borders = [
@@ -737,9 +734,6 @@
 
     const UI_I18N = {
       my: {
-        roleGuest: "Guest Side",
-        roleHost: "Host Side",
-        roleMonitor: "Monitor Side",
         coverTag: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
         formalTitle: "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ",
         andText: "နှင့်",
@@ -794,9 +788,6 @@
         btnSaveRate: "နှုန်းထား သိမ်းဆည်းမည်"
       },
       en: {
-        roleGuest: "Guest Side",
-        roleHost: "Host Side",
-        roleMonitor: "Monitor Side",
         coverTag: "Wedding Reception Invitation",
         formalTitle: "Wedding Invitation",
         andText: "&",
@@ -865,7 +856,8 @@
     let state = loadState();
     let lang = "my";
     const params = new URLSearchParams(window.location.search);
-    let viewMode = params.get("view") || "guest";
+    const initialRole = params.get("view") || "guest";
+    let viewMode = initialRole;
     const guestParam = params.get("g");
     const directName = params.get("to");
 
@@ -878,7 +870,6 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
-        // Audio/Image file ကြီးလွန်းလျှင် musicDataUrl ကို ခေတ္တမသိမ်းဘဲ အခြားဒေတာများ သိမ်းမည်
         const copy = Object.assign({}, state, { musicDataUrl: "" });
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(copy)); } catch {}
       }
@@ -908,16 +899,17 @@
       const box = document.getElementById("switchButtons");
       const pill = document.getElementById("currentRolePill");
 
-      if (viewMode === "guest") {
+      // Guest Side မှာ Bar လုံးဝမပါ
+      if (initialRole === "guest") {
         bar.classList.remove("active");
         return;
       }
 
       bar.classList.add("active");
       box.innerHTML = "";
-      pill.textContent = viewMode === "monitor" ? "Monitor" : "Host";
+      pill.textContent = viewMode.toUpperCase();
 
-      const allowed = viewMode === "monitor" ? ["monitor", "host", "guest"] : ["host", "guest"];
+      const allowed = initialRole === "monitor" ? ["monitor", "host", "guest"] : ["host", "guest"];
       allowed.forEach(mode => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1207,11 +1199,9 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const audio = document.getElementById("bgMusic");
-      const objectUrl = URL.createObjectURL(file);
-      audio.src = objectUrl;
+      audio.src = URL.createObjectURL(file);
       state.musicName = file.name;
 
-      // ဖိုင်အရွယ်အစား 3MB အောက်ဆို localStorage ထဲမှာလည်း ထည့်သိမ်းမည်
       if (file.size <= 3 * 1024 * 1024) {
         const reader = new FileReader();
         reader.onload = ev => {
