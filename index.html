@@ -367,7 +367,7 @@
   </style>
 </head>
 <body>
-  <audio id="bgMusic" preload="metadata"></audio>
+  <audio id="bgMusic" loop preload="metadata"></audio>
 
   <div class="shell">
     <div id="roleSwitchBar" class="switch-bar">
@@ -841,6 +841,7 @@
 
     let state = loadState();
     let lang = "my";
+    let currentAudioBlobUrl = "";
     const params = new URLSearchParams(window.location.search);
     const initialRole = params.get("view") || "guest";
     let viewMode = initialRole;
@@ -853,7 +854,6 @@
     }
 
     function saveState() {
-      // Monitor & Host အတွက် အရေးကြီးဆုံး meta ဒေတာကို သီးခြားအမြဲသိမ်းမည်
       try {
         localStorage.setItem(META_KEY, JSON.stringify({
           guests: state.guests,
@@ -878,6 +878,63 @@
       }
     }
 
+    function syncHostInputsNow() {
+      if (!document.getElementById("inGroomName")) return;
+      state.format50Id = Number(document.getElementById("inFormat50Id").value) || 1;
+      state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_PHOTO_1;
+      state.venuePhoto1 = document.getElementById("inVenuePhoto1").value.trim() || DEFAULT_PHOTO_1;
+      state.venuePhoto2 = document.getElementById("inVenuePhoto2").value.trim() || DEFAULT_PHOTO_2;
+      state.giftPhoto1 = document.getElementById("inGiftPhoto1").value.trim() || DEFAULT_PHOTO_1;
+      state.giftPhoto2 = document.getElementById("inGiftPhoto2").value.trim() || DEFAULT_PHOTO_2;
+      state.qrPhoto = document.getElementById("inQrPhoto").value.trim() || DEFAULT_QR;
+
+      const invVal = document.getElementById("inInviteLine").value;
+      const defG = document.getElementById("inDefaultGuest").value.trim();
+      const gp = document.getElementById("inGroomParents").value.trim();
+      const gn = document.getElementById("inGroomName").value.trim();
+      const gc = document.getElementById("inGroomCred").value;
+      const bp = document.getElementById("inBrideParents").value.trim();
+      const bn = document.getElementById("inBrideName").value.trim();
+      const bc = document.getElementById("inBrideCred").value;
+      const md = document.getElementById("inMetaDate").value;
+      const mt = document.getElementById("inMetaTime").value;
+      const mp = document.getElementById("inMetaPlace").value;
+
+      if (lang === "my") {
+        state.inviteLineMy = invVal;
+        state.defaultGuestMy = defG;
+        state.groomParentsMy = gp;
+        state.groomNameMy = gn;
+        state.groomCredMy = gc;
+        state.brideParentsMy = bp;
+        state.brideNameMy = bn;
+        state.brideCredMy = bc;
+        state.metaDateMy = md;
+        state.metaTimeMy = mt;
+        state.metaPlaceMy = mp;
+      } else {
+        state.inviteLineEn = invVal;
+        state.defaultGuestEn = defG;
+        state.groomParentsEn = gp;
+        state.groomNameEn = gn;
+        state.groomCredEn = gc;
+        state.brideParentsEn = bp;
+        state.brideNameEn = bn;
+        state.brideCredEn = bc;
+        state.metaDateEn = md;
+        state.metaTimeEn = mt;
+        state.metaPlaceEn = mp;
+      }
+
+      state.mapUrl = document.getElementById("inMapUrl").value.trim();
+      state.showSchedule = document.getElementById("inShowSchedule").checked;
+      state.primaryColor = document.getElementById("inPrimaryColor").value;
+      state.font = document.getElementById("inFont").value;
+      state.qrName = document.getElementById("inQrName").value.trim();
+      state.qrPhone = document.getElementById("inQrPhone").value.trim();
+      saveState();
+    }
+
     function applyFormatAndTheme() {
       document.documentElement.style.setProperty("--primary", state.primaryColor);
       document.documentElement.style.setProperty("--font-main", state.font);
@@ -888,6 +945,15 @@
       card.style.outlineOffset = fmt.outline === "none" ? "0" : "-7px";
       card.style.borderRadius = fmt.radius;
       card.style.background = fmt.bg;
+    }
+
+    function ensureAudioSourceReady() {
+      const audio = document.getElementById("bgMusic");
+      const srcToUse = currentAudioBlobUrl || state.musicDataUrl || "";
+      if (srcToUse && audio.src !== srcToUse) {
+        audio.src = srcToUse;
+      }
+      return Boolean(audio.src);
     }
 
     function calcBilling() {
@@ -920,6 +986,7 @@
         btn.style.fontSize = "11px";
         btn.textContent = mode.toUpperCase();
         btn.onclick = () => {
+          if (viewMode === "host") syncHostInputsNow();
           viewMode = mode;
           renderAll();
           window.scrollTo(0, 0);
@@ -988,6 +1055,7 @@
     }
 
     function renderGuestView() {
+      ensureAudioSourceReady();
       const matched = state.guests.find(g => g.code === guestParam);
       const guestDisplay = directName || (matched ? pick(matched.nameMy, matched.nameEn) : pick(state.defaultGuestMy, state.defaultGuestEn));
       const groomN = pick(state.groomNameMy, state.groomNameEn);
@@ -1202,8 +1270,12 @@
     document.getElementById("inMusicFile").addEventListener("change", function (e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (currentAudioBlobUrl) {
+        try { URL.revokeObjectURL(currentAudioBlobUrl); } catch {}
+      }
+      currentAudioBlobUrl = URL.createObjectURL(file);
       const audio = document.getElementById("bgMusic");
-      audio.src = URL.createObjectURL(file);
+      audio.src = currentAudioBlobUrl;
       state.musicName = file.name;
 
       if (file.size <= 2.5 * 1024 * 1024) {
@@ -1223,10 +1295,7 @@
     document.getElementById("btnMusicToggle").onclick = () => {
       const audio = document.getElementById("bgMusic");
       const btn = document.getElementById("btnMusicToggle");
-      if (!audio.src && state.musicDataUrl) {
-        audio.src = state.musicDataUrl;
-      }
-      if (!audio.src) {
+      if (!ensureAudioSourceReady()) {
         alert(lang === "my" ? "Host Side မှ ဖုန်းထဲက Music ဖိုင်ကို အရင်ရွေးပေးပါ။" : "Please choose a music file in Host Side first.");
         return;
       }
@@ -1252,82 +1321,28 @@
     });
 
     document.getElementById("btnMy").onclick = () => {
+      if (viewMode === "host") syncHostInputsNow();
       lang = "my";
       document.getElementById("btnMy").classList.add("active");
       document.getElementById("btnEn").classList.remove("active");
       renderAll();
     };
     document.getElementById("btnEn").onclick = () => {
+      if (viewMode === "host") syncHostInputsNow();
       lang = "en";
       document.getElementById("btnEn").classList.add("active");
       document.getElementById("btnMy").classList.remove("active");
       renderAll();
     };
 
-    function applyHostInputsToState() {
-      state.format50Id = Number(document.getElementById("inFormat50Id").value) || 1;
-      state.coverPhoto = document.getElementById("inCoverPhoto").value.trim() || DEFAULT_PHOTO_1;
-      state.venuePhoto1 = document.getElementById("inVenuePhoto1").value.trim() || DEFAULT_PHOTO_1;
-      state.venuePhoto2 = document.getElementById("inVenuePhoto2").value.trim() || DEFAULT_PHOTO_2;
-      state.giftPhoto1 = document.getElementById("inGiftPhoto1").value.trim() || DEFAULT_PHOTO_1;
-      state.giftPhoto2 = document.getElementById("inGiftPhoto2").value.trim() || DEFAULT_PHOTO_2;
-      state.qrPhoto = document.getElementById("inQrPhoto").value.trim() || DEFAULT_QR;
-
-      const invVal = document.getElementById("inInviteLine").value;
-      const defG = document.getElementById("inDefaultGuest").value.trim();
-      const gp = document.getElementById("inGroomParents").value.trim();
-      const gn = document.getElementById("inGroomName").value.trim();
-      const gc = document.getElementById("inGroomCred").value;
-      const bp = document.getElementById("inBrideParents").value.trim();
-      const bn = document.getElementById("inBrideName").value.trim();
-      const bc = document.getElementById("inBrideCred").value;
-      const md = document.getElementById("inMetaDate").value;
-      const mt = document.getElementById("inMetaTime").value;
-      const mp = document.getElementById("inMetaPlace").value;
-
-      if (lang === "my") {
-        state.inviteLineMy = invVal;
-        state.defaultGuestMy = defG;
-        state.groomParentsMy = gp;
-        state.groomNameMy = gn;
-        state.groomCredMy = gc;
-        state.brideParentsMy = bp;
-        state.brideNameMy = bn;
-        state.brideCredMy = bc;
-        state.metaDateMy = md;
-        state.metaTimeMy = mt;
-        state.metaPlaceMy = mp;
-      } else {
-        state.inviteLineEn = invVal;
-        state.defaultGuestEn = defG;
-        state.groomParentsEn = gp;
-        state.groomNameEn = gn;
-        state.groomCredEn = gc;
-        state.brideParentsEn = bp;
-        state.brideNameEn = bn;
-        state.brideCredEn = bc;
-        state.metaDateEn = md;
-        state.metaTimeEn = mt;
-        state.metaPlaceEn = mp;
-      }
-
-      state.mapUrl = document.getElementById("inMapUrl").value.trim();
-      state.showSchedule = document.getElementById("inShowSchedule").checked;
-      state.primaryColor = document.getElementById("inPrimaryColor").value;
-      state.font = document.getElementById("inFont").value;
-      state.qrName = document.getElementById("inQrName").value.trim();
-      state.qrPhone = document.getElementById("inQrPhone").value.trim();
-      saveState();
-    }
-
     document.getElementById("btnSaveHost").onclick = () => {
-      applyHostInputsToState();
+      syncHostInputsNow();
       renderAll();
       alert(lang === "my" ? "သိမ်းဆည်းပြီးပါပြီ။" : "Saved.");
     };
 
     document.getElementById("btnViewGuestNow").onclick = () => {
-      applyHostInputsToState();
+      syncHostInputsNow();
       viewMode = "guest";
       renderAll();
       window.scrollTo(0, 0);
