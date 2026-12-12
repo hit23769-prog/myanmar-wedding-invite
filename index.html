@@ -3,46 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ | Wedding Invitation</title>
+  <title>မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ | Myanmar Wedding App</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Noto+Serif+Myanmar:wght@400;600;700;800&family=Padauk:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Cinzel:wght@500;700&family=Great+Vibes&family=Alex+Brush&family=Dancing+Script:wght@500;700&family=Lora:ital,wght@0,500;0,700;1,500&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Noto+Serif+Myanmar:wght@400;600;700;800&family=Padauk:wght@400;700&family=Playfair+Display:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --theme-primary: #eab308;
-      --theme-dark: #ca8a04;
-      --theme-soft: #fefce8;
-      --theme-border: #fde047;
-      --page-bg: #fffef5;
-      --card-bg: #ffffff;
-      --text-main: #1f2937;
-      --text-sub: #4b5563;
-      --accent-title: #7f1d1d;
-      --font-active: 'Noto Sans Myanmar', 'Playfair Display', sans-serif;
+      --primary: #eab308;
+      --primary-dark: #a16207;
+      --soft: #fefce8;
+      --border: #fde047;
+      --bg: #fffef7;
+      --white: #ffffff;
+      --ink: #1f2937;
+      --muted: #4b5563;
+      --accent: #7f1d1d;
+      --font-main: 'Noto Serif Myanmar', 'Noto Sans Myanmar', serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: var(--font-active);
-      background: linear-gradient(180deg, var(--page-bg) 0%, var(--card-bg) 50%, var(--theme-soft) 100%);
-      color: var(--text-main);
+      font-family: var(--font-main);
+      background: linear-gradient(180deg, var(--bg) 0%, var(--white) 50%, var(--soft) 100%);
+      color: var(--ink);
       min-height: 100vh;
-      padding-bottom: 94px;
-      overflow-x: hidden;
+      padding-bottom: 88px;
     }
 
-    .app-shell {
+    .shell {
       max-width: 480px;
       margin: 0 auto;
-      background: var(--card-bg);
+      background: var(--white);
       min-height: 100vh;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      position: relative;
-      z-index: 10;
+      box-shadow: 0 10px 30px rgba(161, 98, 7, 0.12);
     }
 
-    .top-bar {
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
@@ -50,278 +47,253 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 14px;
-      background: rgba(255, 255, 255, 0.95);
-      border-bottom: 1.5px solid var(--theme-border);
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1.5px solid var(--border);
     }
 
-    .brand-label {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--theme-dark);
-    }
-
-    .lang-toggle {
+    .lang-pill {
       display: inline-flex;
-      background: var(--theme-soft);
-      border: 1.5px solid var(--theme-primary);
+      background: var(--soft);
+      border: 1.5px solid var(--primary);
       border-radius: 999px;
       padding: 2px;
     }
     .lang-btn {
       border: none;
       background: transparent;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      color: var(--text-main);
       font-family: inherit;
+      color: var(--ink);
     }
     .lang-btn.active {
-      background: var(--theme-primary);
-      color: #ffffff;
+      background: var(--primary);
+      color: #fff;
     }
 
-    .tab-section { display: none; padding: 16px; }
-    .tab-section.active { display: block; }
+    .role-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
+    }
 
-    .hero-card {
+    .view-panel { display: none; padding: 14px; }
+    .view-panel.active { display: block; }
+
+    .guest-section { display: none; }
+    .guest-section.active { display: block; }
+
+    /* Cover Card */
+    .cover-card {
       position: relative;
       border-radius: 20px;
       overflow: hidden;
-      border: 2.5px solid var(--theme-primary);
-      background: var(--theme-soft);
+      border: 2.5px solid var(--primary);
       min-height: 390px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      background: var(--soft);
     }
-    .hero-img {
+    .cover-img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-    .hero-overlay {
+    .cover-overlay {
       position: relative;
       z-index: 2;
       padding: 22px 16px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(17,24,39,0.78) 65%, rgba(17,24,39,0.92) 100%);
-      color: #ffffff;
       text-align: center;
+      color: #fff;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(17,24,39,0.78) 60%, rgba(17,24,39,0.94) 100%);
     }
-    .blessing-tag {
+    .cover-tag {
       display: inline-block;
-      background: var(--theme-primary);
-      color: #ffffff;
+      background: var(--primary);
+      color: #fff;
       font-size: 12px;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .couple-names {
-      font-size: 23px;
-      font-weight: 800;
-      color: var(--theme-border);
-      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
       margin-bottom: 8px;
-      line-height: 1.35;
     }
-    .guest-banner {
-      margin: 10px auto 6px;
-      background: #ffffff;
-      color: var(--accent-title);
-      border: 2px solid var(--theme-primary);
+    .cover-couple {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fef08a;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .guest-name-box {
+      background: #fff;
+      color: var(--accent);
+      border: 2px solid var(--primary);
       border-radius: 14px;
-      padding: 8px 14px;
-      font-weight: 800;
-      font-size: 15px;
-      max-width: 92%;
+      padding: 9px 12px;
+      margin: 8px auto;
+      max-width: 94%;
     }
-    .date-line {
-      font-size: 13px;
-      color: #fffbeb;
-      margin-top: 6px;
-    }
+    .guest-prefix { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .guest-display { font-size: 16px; font-weight: 800; margin-top: 2px; }
 
-    .box-card {
-      background: var(--card-bg);
-      border: 1.5px solid var(--theme-border);
-      border-radius: 16px;
-      padding: 16px;
+    /* Traditional Myanmar Formal Card */
+    .formal-card {
       margin-top: 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      background: linear-gradient(180deg, #fffef9 0%, #ffffff 55%, #fefce8 100%);
+      border: 2px solid var(--primary);
+      outline: 3px double var(--border);
+      outline-offset: -7px;
+      border-radius: 18px;
+      padding: 24px 18px;
+      text-align: center;
+      line-height: 1.75;
     }
-    .section-title {
-      font-size: 17px;
+    .formal-heading {
+      font-size: 19px;
       font-weight: 800;
-      color: var(--accent-title);
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .divider-line {
+      width: 120px;
+      height: 2px;
+      background: var(--primary);
+      margin: 6px auto 14px;
+    }
+    .parents-line { font-size: 13px; color: var(--ink); font-weight: 600; }
+    .person-name { font-size: 21px; font-weight: 800; color: var(--accent); margin: 4px 0 2px; }
+    .person-cred { font-size: 12.5px; color: var(--muted); white-space: pre-line; }
+    .and-mark { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 10px 0; }
+    .invite-line { font-size: 13.5px; font-weight: 700; margin: 14px 0; }
+    .meta-table {
+      width: 100%;
+      text-align: left;
+      border-top: 1px dashed var(--primary);
+      padding-top: 12px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .meta-table td { padding: 4px 2px; vertical-align: top; }
+    .meta-label { width: 34%; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
       margin-bottom: 10px;
     }
-
-    .btn-primary {
-      background: var(--theme-primary);
-      color: #ffffff;
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 8px 0 3px;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fffef9;
+      color: var(--ink);
+    }
+    .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
-      text-decoration: none;
+      font-family: inherit;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: inherit;
+      gap: 4px;
+      text-decoration: none;
     }
-    .btn-outline {
-      background: var(--card-bg);
-      color: var(--theme-dark);
-      border: 1.5px solid var(--theme-primary);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      font-family: inherit;
-    }
+    .btn-gold { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--soft); color: var(--primary-dark); border: 1.5px solid var(--primary); }
+    .btn-danger { background: #fee2e2; color: #991b1b; padding: 5px 9px; font-size: 11.5px; }
 
-    /* Color Swatches & Custom Picker */
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-    .color-chip {
-      border: 2px solid transparent;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      font-family: inherit;
-    }
-    .color-chip.selected {
-      border-color: #111827;
-      transform: scale(1.02);
-    }
-
-    .custom-color-row {
+    .schedule-item {
+      border-left: 4px solid var(--primary);
+      background: var(--soft);
+      border-radius: 0 12px 12px 0;
+      padding: 10px 12px;
+      margin-bottom: 9px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--theme-soft);
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--theme-border);
-      margin-bottom: 14px;
-      font-size: 13px;
-      font-weight: 700;
+      align-items: flex-start;
+      gap: 8px;
     }
-    .custom-color-row input[type="color"] {
-      width: 48px;
-      height: 34px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      margin: 0;
-    }
+    .sched-time { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); }
+    .sched-title { font-size: 14px; font-weight: 700; margin-top: 2px; }
 
-    select, input[type="text"], textarea {
-      width: 100%;
-      border: 1.5px solid var(--theme-border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 13px;
-      margin-bottom: 8px;
-      background: #ffffff;
-      color: var(--text-main);
-    }
-
-    .font-preview-box {
-      background: var(--theme-soft);
-      border: 1px solid var(--theme-border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .time-item {
-      padding: 10px 12px;
-      border-left: 4px solid var(--theme-primary);
-      background: var(--theme-soft);
-      border-radius: 0 10px 10px 0;
-      margin-bottom: 10px;
-    }
-    .time-badge {
-      font-weight: 800;
-      color: var(--theme-dark);
-      font-size: 13px;
-    }
-
-    .pay-tabs {
+    .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin: 12px 0;
+      margin-bottom: 10px;
     }
-    .pay-tab {
-      padding: 8px;
-      border-radius: 10px;
-      border: 1.5px solid var(--theme-primary);
-      background: var(--card-bg);
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .pay-tab.active {
-      background: var(--theme-primary);
-      color: #ffffff;
-    }
-    .qr-box {
+    .stat-box {
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
       text-align: center;
-      background: var(--theme-soft);
-      border: 1.5px dashed var(--theme-primary);
+    }
+    .stat-num { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+
+    .guest-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--soft);
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+
+    .qr-wrap {
+      text-align: center;
+      background: var(--soft);
+      border: 1.5px dashed var(--primary);
       border-radius: 14px;
       padding: 14px;
     }
     .qr-img {
-      width: 190px;
-      height: 190px;
+      width: 185px;
+      height: 185px;
       object-fit: contain;
-      background: #ffffff;
+      background: #fff;
       padding: 8px;
       border-radius: 12px;
-      border: 1px solid var(--theme-border);
+      border: 1px solid var(--border);
       margin: 8px auto;
       display: block;
-    }
-    .copy-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-    .wish-item {
-      background: var(--theme-soft);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-top: 8px;
-      font-size: 13px;
     }
 
     .bottom-nav {
@@ -331,499 +303,542 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: var(--card-bg);
-      border-top: 2px solid var(--theme-border);
+      background: var(--white);
+      border-top: 2px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 999;
-      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
     }
     .nav-btn {
       border: none;
       background: transparent;
       padding: 10px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
       font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
     }
     .nav-btn.active {
-      color: var(--theme-dark);
-      background: var(--theme-soft);
+      background: var(--soft);
+      color: var(--primary-dark);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <header class="top-bar">
-      <div class="lang-toggle">
+  <div class="shell">
+    <header class="topbar">
+      <div class="lang-pill">
         <button type="button" class="lang-btn active" id="btnMy">မြန်မာ</button>
         <button type="button" class="lang-btn" id="btnEn">EN</button>
       </div>
-      <span class="brand-label">Wedding Invite</span>
+      <span class="role-badge" id="roleBadge">ဧည့်သည်မြင်ကွင်း</span>
     </header>
 
-    <!-- 1. ဖိတ်စာ -->
-    <section id="tab-invite" class="tab-section active">
-      <div class="hero-card" id="heroCard">
-        <img id="couplePhoto" class="hero-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80" alt="Couple" />
-        <div class="hero-overlay">
-          <div class="blessing-tag" id="tBlessing">မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံပါစေ</div>
-          <div class="couple-names" id="coupleNamesText">မောင်အောင်ကျော်မိုး &amp; မသီရိမေ</div>
-          <div class="guest-banner" id="guestGreeting">လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်</div>
-          <div class="date-line" id="weddingDateText">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ (၂၀) ရက်</div>
-        </div>
-      </div>
-
-      <div class="box-card">
-        <div class="section-title" id="tInviteHeading">မင်္ဂလာဖိတ်ကြားလွှာ</div>
-        <p id="tInviteBody" style="line-height: 1.7; font-size: 14px;">
-          နှစ်ဖက်မိဘများ၏ ကောင်းချီးမင်္ဂလာဖြင့် ကျင်းပပြုလုပ်မည့် မင်္ဂလာဧည့်ခံပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ရင်းနှီးခင်မင်စွာ ဖိတ်ကြားအပ်ပါသည်။
-        </p>
-        <div style="margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap;">
-          <label class="btn-outline">
-            <span id="tUploadPhoto">ဓာတ်ပုံပြောင်းရန်</span>
-            <input type="file" id="coupleFileInput" accept="image/*" hidden />
-          </label>
-          <button type="button" class="btn-primary" id="goGiftBtn">လက်ဖွဲ့ QR ကြည့်ရန်</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. ဒီဇိုင်း (Theme Colors + 50 Fonts) -->
-    <section id="tab-design" class="tab-section">
-      <div class="box-card" style="margin-top: 0;">
-        <div class="section-title" id="tColorTitle">Theme Color ရွေးချယ်ရန်</div>
-        <div class="color-grid" id="colorGrid"></div>
-
-        <div class="custom-color-row">
-          <span id="tCustomColor">စိတ်ကြိုက် အရောင်ရွေးရန်</span>
-          <input type="color" id="customColorPicker" value="#eab308" />
-        </div>
-
-        <div class="section-title" id="tFontTitle">Font ရွေးချယ်ရန် (၅၀ မျိုး)</div>
-        <select id="fontSelect"></select>
-
-        <div class="font-preview-box" id="fontPreviewBox">
-          <div style="font-size: 16px; font-weight: 800;">မင်္ဂလာပါ • Wedding Blessings</div>
-          <div style="font-size: 13px; margin-top: 4px;">ရွေးချယ်ထားသော Font နမူနာ စာသား</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. အစီအစဉ် -->
-    <section id="tab-schedule" class="tab-section">
-      <div class="box-card" style="margin-top: 0;">
-        <div class="section-title" id="tScheduleTitle">မင်္ဂလာအစီအစဉ်များ</div>
-        <div class="time-item">
-          <div class="time-badge">09:00 AM</div>
-          <div id="tSched1" style="font-weight: 700; margin-top: 2px;">မင်္ဂလာနံနက်ခင်း အခမ်းအနား</div>
-        </div>
-        <div class="time-item">
-          <div class="time-badge">11:00 AM</div>
-          <div id="tSched2" style="font-weight: 700; margin-top: 2px;">သံဃာတော်များအား ဆွမ်းဆက်ကပ်ခြင်း</div>
-        </div>
-        <div class="time-item">
-          <div class="time-badge">06:00 PM</div>
-          <div id="tSched3" style="font-weight: 700; margin-top: 2px;">မင်္ဂလာညစာစားပွဲ ဧည့်ခံပွဲ</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. နေရာ -->
-    <section id="tab-venue" class="tab-section">
-      <div class="box-card" style="margin-top: 0;">
-        <div class="section-title" id="tVenueTitle">ပွဲကျင်းပမည့် နေရာ</div>
-        <p id="tVenuePlace" style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">Grand Ballroom, Yangon</p>
-        <p id="tVenueAddr" style="font-size: 13px; color: var(--text-sub); margin-bottom: 12px;">
-          အမှတ် (၁၂၃)၊ အဓိကလမ်းမကြီး၊ ရန်ကုန်မြို့။
-        </p>
-        <a id="mapLink" href="https://maps.google.com/?q=Yangon" target="_blank" rel="noopener" class="btn-primary">
-          <span id="tMapBtn">Google Maps ဖြင့် ကြည့်ရန်</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- 5. လက်ဖွဲ့ QR -->
-    <section id="tab-gift" class="tab-section">
-      <div class="box-card" style="margin-top: 0;">
-        <div class="section-title" id="tGiftTitle">လက်ဖွဲ့ငွေ ပေးပို့ရန် (Wedding Gift QR)</div>
-        <p id="tGiftDesc" style="font-size: 13px; color: var(--text-sub);">
-          မင်္ဂလာမောင်နှံအတွက် မေတ္တာလက်ဖွဲ့ငွေများကို အောက်ပါ QR သို့မဟုတ် ဖုန်းနံပါတ်မှတစ်ဆင့် ပေးပို့နိုင်ပါသည်။
-        </p>
-
-        <div class="pay-tabs">
-          <button type="button" class="pay-tab active" data-pay="kbz">KBZPay</button>
-          <button type="button" class="pay-tab" data-pay="wave">WavePay</button>
-          <button type="button" class="pay-tab" data-pay="bank">AYA / CB</button>
-        </div>
-
-        <div class="qr-box">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <span id="payBadge" style="background: var(--theme-primary); color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">KBZPay</span>
-            <label style="font-size: 12px; font-weight: 700; color: var(--accent-title); cursor: pointer; text-decoration: underline;">
-              <span id="tUploadQr">QR ပုံတင်ရန်</span>
-              <input type="file" id="qrFileInput" accept="image/*" hidden />
-            </label>
-          </div>
-
-          <img id="qrImage" class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456" alt="Gift QR" />
-          <div id="payAccountName" style="font-weight: 800; font-size: 14px;">U Aung Kyaw Moe / Daw Thiri May</div>
-
-          <div class="copy-row">
-            <span id="payPhone" style="background: #fff; border: 1px solid var(--theme-border); padding: 6px 12px; border-radius: 8px; font-weight: 700;">09 795 123 456</span>
-            <button type="button" class="btn-primary" id="copyPhoneBtn">Copy</button>
+    <!-- ================= 1. GUEST SIDE (လက်ခံသူဘက်) ================= -->
+    <main id="panel-guest" class="view-panel active">
+      <section id="gsec-invite" class="guest-section active">
+        <div class="cover-card">
+          <img id="coverPhoto" class="cover-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&auto=format&fit=crop&q=80" alt="Wedding Cover" />
+          <div class="cover-overlay">
+            <div class="cover-tag" id="vCoverTag"></div>
+            <div class="cover-couple" id="vCoverCouple"></div>
+            <div class="guest-name-box">
+              <div class="guest-prefix" id="vGuestPrefix"></div>
+              <div class="guest-display" id="vGuestName"></div>
+            </div>
+            <div style="font-size:12.5px;color:#fffbeb;" id="vCoverDate"></div>
           </div>
         </div>
+
+        <article class="formal-card">
+          <div class="formal-heading" id="vFormalTitle"></div>
+          <div class="divider-line"></div>
+
+          <div class="parents-line" id="vGroomParents"></div>
+          <div class="person-name" id="vGroomName"></div>
+          <div class="person-cred" id="vGroomCred"></div>
+
+          <div class="and-mark" id="vAndText">နှင့်</div>
+
+          <div class="parents-line" id="vBrideParents"></div>
+          <div class="person-name" id="vBrideName"></div>
+          <div class="person-cred" id="vBrideCred"></div>
+
+          <div class="invite-line" id="vInviteLine"></div>
+
+          <table class="meta-table">
+            <tr>
+              <td class="meta-label" id="lblDate">မင်္ဂလာနေ့ရက်</td>
+              <td id="vMetaDate"></td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="lblTime">မင်္ဂလာအချိန်</td>
+              <td id="vMetaTime"></td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="lblPlace">မင်္ဂလာနေရာ</td>
+              <td id="vMetaPlace"></td>
+            </tr>
+          </table>
+        </article>
+      </section>
+
+      <section id="gsec-schedule" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vSchedHeading">မင်္ဂလာအစီအစဉ်</div>
+          <div id="guestScheduleList"></div>
+        </div>
+      </section>
+
+      <section id="gsec-venue" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vVenueHeading">မင်္ဂလာနေရာ လမ်းညွှန်</div>
+          <p id="vVenueDetail" style="font-size:14px;line-height:1.7;margin-bottom:12px;white-space:pre-line;"></p>
+          <a id="vMapBtn" href="#" target="_blank" rel="noopener" class="btn btn-gold">Google Maps ဖြင့် ကြည့်ရန်</a>
+        </div>
+      </section>
+
+      <section id="gsec-gift" class="guest-section">
+        <div class="card">
+          <div class="card-title" id="vGiftHeading">မေတ္တာလက်ဖွဲ့ QR</div>
+          <div class="qr-wrap">
+            <img id="vQrImg" class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456" alt="Gift QR" />
+            <div id="vQrName" style="font-weight:800;font-size:14px;"></div>
+            <div style="margin-top:6px;display:flex;justify-content:center;gap:8px;align-items:center;">
+              <span id="vQrPhone" style="background:#fff;padding:5px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:13px;"></span>
+              <button type="button" class="btn btn-gold" id="btnCopyQr">Copy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= 2. HOST SIDE (ဖိတ်စာပေးသူဘက်: ?view=host) ================= -->
+    <main id="panel-host" class="view-panel">
+      <div class="card">
+        <div class="card-title">ဖိတ်စာအချက်အလက် ပြင်ဆင်ရန် (Host Side)</div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" id="btnPreviewGuest">ဧည့်သည်မြင်ကွင်း ကြည့်ရန်</button>
+          <button type="button" class="btn btn-gold" id="btnSaveHost">သိမ်းဆည်းမည်</button>
+        </div>
+
+        <label class="field-label">ရှေ့မျက်နှာဖုံး ဧည့်သည်ကြိုဆိုစာ (ဥပမာ - လေးစားစွာ ဖိတ်ကြားအပ်သော)</label>
+        <input id="inGuestPrefix" type="text" />
+
+        <label class="field-label">ပုံမှန်ဖွင့်ချိန် ပြမည့် ဧည့်သည်နာမည် (Link မှာ ?g= မပါလျှင်)</label>
+        <input id="inDefaultGuest" type="text" />
+
+        <label class="field-label">သတို့သား မိဘအမည်</label>
+        <input id="inGroomParents" type="text" />
+        <label class="field-label">သတို့သား အမည်</label>
+        <input id="inGroomName" type="text" />
+        <label class="field-label">သတို့သား ပညာအရည်အချင်း / အလုပ်အကိုင်</label>
+        <textarea id="inGroomCred" rows="2"></textarea>
+
+        <label class="field-label">သတို့သမီး မိဘအမည်</label>
+        <input id="inBrideParents" type="text" />
+        <label class="field-label">သတို့သမီး အမည်</label>
+        <input id="inBrideName" type="text" />
+        <label class="field-label">သတို့သမီး ပညာအရည်အချင်း / အလုပ်အကိုင်</label>
+        <textarea id="inBrideCred" rows="2"></textarea>
+
+        <label class="field-label">မင်္ဂလာနေ့ရက် (မြန်မာ / အင်္ဂလိပ်)</label>
+        <input id="inMetaDate" type="text" />
+        <label class="field-label">မင်္ဂလာအချိန်</label>
+        <input id="inMetaTime" type="text" />
+        <label class="field-label">မင်္ဂလာနေရာ</label>
+        <textarea id="inMetaPlace" rows="2"></textarea>
+        <label class="field-label">Google Maps Link</label>
+        <input id="inMapUrl" type="text" />
       </div>
 
-      <div class="box-card">
-        <div class="section-title" id="tWishTitle">မင်္ဂလာဆုမွန်ကောင်းစကား</div>
-        <input type="text" id="wishName" placeholder="သင့်အမည် / Your Name" />
-        <textarea rows="2" id="wishMsg" placeholder="ဆုတောင်းစကား ရေးပါ..."></textarea>
-        <button type="button" class="btn-primary" style="width: 100%;" id="sendWishBtn">ပေးပို့မည်</button>
-        <div id="wishList"></div>
+      <div class="card">
+        <div class="card-title">မင်္ဂလာအစီအစဉ် ပြင်ဆင် / ထပ်ထည့်ရန်</div>
+        <div id="hostScheduleList"></div>
+        <label class="field-label">အချိန်အသစ်</label>
+        <input id="newSchedTime" type="text" placeholder="ဥပမာ - နံနက် (၉:၀၀) နာရီ" />
+        <label class="field-label">အစီအစဉ် ခေါင်းစဉ်</label>
+        <input id="newSchedTitle" type="text" placeholder="ဥပမာ - မင်္ဂလာဧည့်ခံပွဲ" />
+        <button type="button" class="btn btn-gold" id="btnAddSched" style="margin-top:8px;width:100%;">အစီအစဉ် ထပ်ထည့်မည်</button>
       </div>
-    </section>
+
+      <div class="card">
+        <div class="card-title">ဧည့်သည်စာရင်း (၃၀ အထိ Free / ၃၀ ကျော် Paid)</div>
+        <div id="hostBillingSummary"></div>
+        <label class="field-label">ဧည့်သည်နာမည် (ရှေ့မျက်နှာဖုံးမှာ ပေါ်မည့်နာမည်)</label>
+        <input id="newGuestName" type="text" placeholder="ဥပမာ - ဦးကျော်ကျော် နှင့် မိသားစု" />
+        <button type="button" class="btn btn-gold" id="btnAddGuest" style="margin-top:8px;width:100%;">ဧည့်သည်ထည့်ပြီး Private Link ထုတ်မည်</button>
+        <div id="hostGuestList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">အရောင်နှင့် Font ပြောင်းရန်</div>
+        <label class="field-label">အဓိကအရောင် (Yellow / Custom)</label>
+        <input id="inPrimaryColor" type="color" style="height:38px;padding:2px;" />
+        <label class="field-label">Font ရွေးရန်</label>
+        <select id="inFont">
+          <option value="'Noto Serif Myanmar', 'Noto Sans Myanmar', serif">Noto Serif Myanmar (ဖိတ်စာဟန်)</option>
+          <option value="'Noto Sans Myanmar', sans-serif">Noto Sans Myanmar</option>
+          <option value="'Padauk', sans-serif">Padauk</option>
+          <option value="'Playfair Display', 'Noto Serif Myanmar', serif">Playfair Display</option>
+          <option value="'Cormorant Garamond', 'Noto Serif Myanmar', serif">Cormorant Garamond</option>
+          <option value="'Cinzel', 'Noto Serif Myanmar', serif">Cinzel</option>
+        </select>
+        <label class="field-label">လက်ဖွဲ့ QR အကောင့်အမည် & ဖုန်း</label>
+        <input id="inQrName" type="text" />
+        <input id="inQrPhone" type="text" style="margin-top:6px;" />
+      </div>
+    </main>
+
+    <!-- ================= 3. MONITOR SIDE (ဖန်တီးသူဘက်: ?view=monitor) ================= -->
+    <main id="panel-monitor" class="view-panel">
+      <div class="card">
+        <div class="card-title">ဖန်တီးသူ Monitoring Dashboard</div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="mTotalGuests">0</div>
+            <div class="stat-lbl">စုစုပေါင်းဧည့်သည်</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="mExtraGuests">0</div>
+            <div class="stat-lbl">၃၀ ကျော်ဦးရေ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="mAmountDue">0</div>
+            <div class="stat-lbl">ကျသင့်ငွေ (MMK)</div>
+          </div>
+        </div>
+
+        <label class="field-label">ဧည့်သည် ၃၀ ကျော်လျှင် ၁ ဦးနှုန်းထား (MMK)</label>
+        <input id="inPricePerExtra" type="number" min="0" step="100" />
+        <button type="button" class="btn btn-gold" id="btnSaveRate" style="margin-top:8px;">နှုန်းထား သိမ်းဆည်းမည်</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Side ၃ ခု အမြန်ကူးပြောင်းရန်</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-soft" href="?view=monitor">Monitor Side</a>
+          <a class="btn btn-soft" href="?view=host">Host Side</a>
+          <a class="btn btn-gold" href="?">Guest Side</a>
+        </div>
+      </div>
+    </main>
   </div>
 
-  <!-- Bottom Tab Bar -->
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="invite">
-      <span>🏠</span><span id="navInvite">ဖိတ်စာ</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="design">
-      <span>🎨</span><span id="navDesign">ဒီဇိုင်း</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="schedule">
-      <span>🕒</span><span id="navSchedule">အစီအစဉ်</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="venue">
-      <span>📍</span><span id="navVenue">နေရာ</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="gift">
-      <span>🎁</span><span id="navGift">လက်ဖွဲ့ QR</span>
-    </button>
+  <!-- Guest Bottom Bar -->
+  <nav class="bottom-nav" id="guestNav">
+    <button type="button" class="nav-btn active" data-sec="invite">ဖိတ်စာ</button>
+    <button type="button" class="nav-btn" data-sec="schedule">အစီအစဉ်</button>
+    <button type="button" class="nav-btn" data-sec="venue">နေရာ</button>
+    <button type="button" class="nav-btn" data-sec="gift">လက်ဖွဲ့ QR</button>
   </nav>
 
   <script>
-    const GUESTS = {
-      "mg-kyaw": { my: "ကိုကျော်ကျော် နှင့် မိသားစု", en: "Ko Kyaw Kyaw & Family" },
-      "ma-su":   { my: "မစုစု နှင့် မိသားစု", en: "Ma Su Su & Family" },
-      "khaing":  { my: "ကိုခိုင်လင်းဦး", en: "Mr. Khaing Lin Oo" }
+    const FREE_LIMIT = 30;
+    const STORAGE_KEY = "mm_wedding_app_v3";
+
+    const DEFAULT_STATE = {
+      primaryColor: "#eab308",
+      font: "'Noto Serif Myanmar', 'Noto Sans Myanmar', serif",
+      pricePerExtra: 1000,
+      guestPrefixMy: "လေးစားစွာ ဖိတ်ကြားအပ်သော",
+      guestPrefixEn: "Cordially Inviting",
+      defaultGuest: "ဧည့်သည်တော်ကြီး နှင့် မိသားစု",
+      groomParents: "ဦးထွန်းဝင်း + (ဒေါ်မေရီပြုံး) တို့၏ သားငယ်",
+      groomName: "မောင်သန်းထိုက်",
+      groomCred: "B.C.Sc (UCSY), B.Sc (BIT) Hons\nMarketing Manager (Yangoods)",
+      brideParents: "ဦးဉာဏ်စိန် + ဒေါ်ချိုချိုမြင့် တို့၏ သမီးငယ်",
+      brideName: "မအိအိဖြိုး",
+      brideCred: "B.C.Sc (UCSY), Post Graduate Diploma in Web Engineering\nSales Executive (KDDI Myanmar)",
+      metaDate: "၁၃၈၁ ခုနှစ်၊ တန်ခူးလဆန်း (၁၂) ရက်၊\n၄.၄.၂၀၂၀ (စနေနေ့)။",
+      metaTime: "နံနက် (၉:၀၀) နာရီ မှ (၁၁:၀၀) နာရီ ထိ။",
+      metaPlace: "မင်းကွန်းတိပိဋက ကျောင်းတော်ကြီး၊ ရွှေရတုခန်းမ\nစကားဝါလမ်း၊ ဒဂုံမြို့နယ် (တော်ဝင်စင်တာအနီး)။",
+      mapUrl: "https://maps.google.com/?q=Dagon+Township+Yangon",
+      qrName: "U Than Htike / Ma Ei Ei Phyo",
+      qrPhone: "09 795 123 456",
+      schedules: [
+        { time: "နံနက် (၉:၀၀) နာရီ", title: "မင်္ဂလာအခမ်းအနား စတင်ခြင်း" },
+        { time: "နံနက် (၉:၃၀) နာရီ", title: "မင်္ဂလာလက်ထပ်မော်ကွန်း လက်မှတ်ရေးထိုးခြင်း" },
+        { time: "နံနက် (၁၀:၀၀) နာရီ", title: "မင်္ဂလာဧည့်ခံပွဲ ကျင်းပခြင်း" }
+      ],
+      guests: [
+        { code: "g1", name: "ဦးကျော်ကျော် နှင့် မိသားစု" },
+        { code: "g2", name: "ဒေါ်စုစု နှင့် မိသားစု" }
+      ]
     };
 
-    const THEME_COLORS = [
-      { name: "Yellow Gold", primary: "#eab308", dark: "#ca8a04", soft: "#fefce8", border: "#fde047", page: "#fffef5", title: "#7f1d1d" },
-      { name: "Royal Ruby",  primary: "#be123c", dark: "#9f1239", soft: "#fff1f2", border: "#fecdd3", page: "#fffafa", title: "#881337" },
-      { name: "Emerald",     primary: "#059669", dark: "#047857", soft: "#ecfdf5", border: "#a7f3d0", page: "#f7fdf9", title: "#064e3b" },
-      { name: "Sapphire",    primary: "#2563eb", dark: "#1d4ed8", soft: "#eff6ff", border: "#bfdbfe", page: "#f8fbff", title: "#1e3a8a" },
-      { name: "Plum Orchid", primary: "#9333ea", dark: "#7e22ce", soft: "#faf5ff", border: "#e9d5ff", page: "#fcfaff", title: "#581c87" },
-      { name: "Sunset Coral",primary: "#ea580c", dark: "#c2410c", soft: "#fff7ed", border: "#fed7aa", page: "#fffcfa", title: "#7c2d12" },
-      { name: "Teal Jade",   primary: "#0d9488", dark: "#0f766e", soft: "#f0fdfa", border: "#99f6e4", page: "#f7fefd", title: "#134e4a" },
-      { name: "Champagne",   primary: "#b45309", dark: "#92400e", soft: "#fffbeb", border: "#fde68a", page: "#fffdf7", title: "#78350f" }
-    ];
-
-    const FONT_OPTIONS = [
-      { label: "MY: Noto Sans Myanmar (Default)", css: "'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Noto Serif Myanmar", css: "'Noto Serif Myanmar', serif" },
-      { label: "MY: Padauk", css: "'Padauk', sans-serif" },
-      { label: "MY: Myanmar3 / Pyidaungsu", css: "'Pyidaungsu', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: TharLon", css: "'TharLon', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Masterpiece Uni Sans", css: "'Masterpiece Uni Sans', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Mon3 Anonta 1", css: "'MON3 Anonta 1', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Panglong", css: "'Panglong', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Kyaw Gyi", css: "'KyawGyi', 'Noto Sans Myanmar', sans-serif" },
-      { label: "MY: Myanmar Sangam MN", css: "'Myanmar Sangam MN', 'Noto Sans Myanmar', sans-serif" },
-      { label: "EN: Playfair Display", css: "'Playfair Display', Georgia, serif" },
-      { label: "EN: Cormorant Garamond", css: "'Cormorant Garamond', Georgia, serif" },
-      { label: "EN: Cinzel", css: "'Cinzel', Georgia, serif" },
-      { label: "EN: Great Vibes (Script)", css: "'Great Vibes', cursive" },
-      { label: "EN: Alex Brush (Script)", css: "'Alex Brush', cursive" },
-      { label: "EN: Dancing Script", css: "'Dancing Script', cursive" },
-      { label: "EN: Lora", css: "'Lora', Georgia, serif" },
-      { label: "EN: Merriweather", css: "'Merriweather', Georgia, serif" },
-      { label: "EN: Montserrat", css: "'Montserrat', sans-serif" },
-      { label: "EN: Poppins", css: "'Poppins', sans-serif" },
-      { label: "EN: Bodoni Moda", css: "'Bodoni Moda', Georgia, serif" },
-      { label: "EN: Libre Baskerville", css: "'Libre Baskerville', Georgia, serif" },
-      { label: "EN: EB Garamond", css: "'EB Garamond', Georgia, serif" },
-      { label: "EN: Parisienne", css: "'Parisienne', cursive" },
-      { label: "EN: Pinyon Script", css: "'Pinyon Script', cursive" },
-      { label: "EN: Allura", css: "'Allura', cursive" },
-      { label: "EN: Sacramento", css: "'Sacramento', cursive" },
-      { label: "EN: Satisfy", css: "'Satisfy', cursive" },
-      { label: "EN: Tangerine", css: "'Tangerine', cursive" },
-      { label: "EN: Raleway", css: "'Raleway', sans-serif" },
-      { label: "EN: Josefin Sans", css: "'Josefin Sans', sans-serif" },
-      { label: "EN: Quicksand", css: "'Quicksand', sans-serif" },
-      { label: "EN: DM Serif Display", css: "'DM Serif Display', Georgia, serif" },
-      { label: "EN: Fraunces", css: "'Fraunces', Georgia, serif" },
-      { label: "EN: Marcellus", css: "'Marcellus', Georgia, serif" },
-      { label: "EN: Prata", css: "'Prata', Georgia, serif" },
-      { label: "EN: Italiana", css: "'Italiana', Georgia, serif" },
-      { label: "EN: Yeseva One", css: "'Yeseva One', Georgia, serif" },
-      { label: "EN: Spectral", css: "'Spectral', Georgia, serif" },
-      { label: "EN: Unna", css: "'Unna', Georgia, serif" },
-      { label: "EN: Kaushan Script", css: "'Kaushan Script', cursive" },
-      { label: "EN: Petit Formal Script", css: "'Petit Formal Script', cursive" },
-      { label: "EN: Rouge Script", css: "'Rouge Script', cursive" },
-      { label: "EN: Monsieur La Doulaise", css: "'Monsieur La Doulaise', cursive" },
-      { label: "EN: La Belle Aurore", css: "'La Belle Aurore', cursive" },
-      { label: "EN: Herr Von Muellerhoff", css: "'Herr Von Muellerhoff', cursive" },
-      { label: "EN: Arizonia", css: "'Arizonia', cursive" },
-      { label: "EN: Amiri", css: "'Amiri', Georgia, serif" },
-      { label: "EN: Plus Jakarta Sans", css: "'Plus Jakarta Sans', sans-serif" },
-      { label: "EN: Forum", css: "'Forum', Georgia, serif" }
-    ];
-
-    const PAY_DATA = {
-      kbz:  { label: "KBZPay", name: "U Aung Kyaw Moe / Daw Thiri May", phone: "09 795 123 456", qr: "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=KBZPay-09795123456" },
-      wave: { label: "WavePay", name: "U Aung Kyaw Moe / Daw Thiri May", phone: "09 795 123 456", qr: "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=WavePay-09795123456" },
-      bank: { label: "AYA / CB", name: "U Aung Kyaw Moe / Daw Thiri May", phone: "0012 3456 7890 1234", qr: "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=AYA-CB-0012345678901234" }
-    };
-
-    const TEXT = {
-      my: {
-        blessing: "မင်္ဂလာအပေါင်းနှင့် ပြည့်စုံပါစေ",
-        couple: "မောင်အောင်ကျော်မိုး & မသီရိမေ",
-        date: "၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ (၂၀) ရက်",
-        defaultGuest: "လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်",
-        greetPrefix: "မင်္ဂလာပါ ",
-        inviteHeading: "မင်္ဂလာဖိတ်ကြားလွှာ",
-        inviteBody: "နှစ်ဖက်မိဘများ၏ ကောင်းချီးမင်္ဂလာဖြင့် ကျင်းပပြုလုပ်မည့် မင်္ဂလာဧည့်ခံပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ရင်းနှီးခင်မင်စွာ ဖိတ်ကြားအပ်ပါသည်။",
-        uploadPhoto: "ဓာတ်ပုံပြောင်းရန်",
-        goGift: "လက်ဖွဲ့ QR ကြည့်ရန်",
-        colorTitle: "Theme Color ရွေးချယ်ရန်",
-        customColor: "စိတ်ကြိုက် အရောင်ရွေးရန်",
-        fontTitle: "Font ရွေးချယ်ရန် (၅၀ မျိုး)",
-        scheduleTitle: "မင်္ဂလာအစီအစဉ်များ",
-        sched1: "မင်္ဂလာနံနက်ခင်း အခမ်းအနား",
-        sched2: "သံဃာတော်များအား ဆွမ်းဆက်ကပ်ခြင်း",
-        sched3: "မင်္ဂလာညစာစားပွဲ ဧည့်ခံပွဲ",
-        venueTitle: "ပွဲကျင်းပမည့် နေရာ",
-        venuePlace: "Grand Ballroom, Yangon",
-        venueAddr: "အမှတ် (၁၂၃)၊ အဓိကလမ်းမကြီး၊ ရန်ကုန်မြို့။",
-        mapBtn: "Google Maps ဖြင့် ကြည့်ရန်",
-        giftTitle: "လက်ဖွဲ့ငွေ ပေးပို့ရန် (Wedding Gift QR)",
-        giftDesc: "မင်္ဂလာမောင်နှံအတွက် မေတ္တာလက်ဖွဲ့ငွေများကို အောက်ပါ QR သို့မဟုတ် ဖုန်းနံပါတ်မှတစ်ဆင့် ပေးပို့နိုင်ပါသည်။",
-        uploadQr: "QR ပုံတင်ရန်",
-        copyBtn: "Copy",
-        wishTitle: "မင်္ဂလာဆုမွန်ကောင်းစကား",
-        sendWish: "ပေးပို့မည်",
-        navInvite: "ဖိတ်စာ", navDesign: "ဒီဇိုင်း", navSchedule: "အစီအစဉ်", navVenue: "နေရာ", navGift: "လက်ဖွဲ့ QR"
-      },
-      en: {
-        blessing: "Blessings & Joy Upon You",
-        couple: "Mg Aung Kyaw Moe & Ma Thiri May",
-        date: "December 20, 2026",
-        defaultGuest: "Cordially Invited",
-        greetPrefix: "Welcome, ",
-        inviteHeading: "Wedding Invitation",
-        inviteBody: "With the blessings of our parents, we joyfully invite you to celebrate our wedding reception.",
-        uploadPhoto: "Change Photo",
-        goGift: "View Gift QR",
-        colorTitle: "Choose Theme Color",
-        customColor: "Custom Color",
-        fontTitle: "Choose Font (50 Styles)",
-        scheduleTitle: "Wedding Schedule",
-        sched1: "Morning Auspicious Ceremony",
-        sched2: "Monk Offering Ceremony",
-        sched3: "Evening Wedding Reception",
-        venueTitle: "Wedding Venue",
-        venuePlace: "Grand Ballroom, Yangon",
-        venueAddr: "No. 123, Main Road, Yangon.",
-        mapBtn: "Open in Google Maps",
-        giftTitle: "Wedding Gift QR",
-        giftDesc: "You may send your wedding blessing gift via the QR code or account number below.",
-        uploadQr: "Upload QR",
-        copyBtn: "Copy",
-        wishTitle: "Wedding Wishes",
-        sendWish: "Send Wish",
-        navInvite: "Invite", navDesign: "Design", navSchedule: "Schedule", navVenue: "Venue", navGift: "Gift QR"
-      }
-    };
-
-    let currentLang = "my";
-    let currentPay = "kbz";
-    const guestCode = new URLSearchParams(window.location.search).get("g");
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-section").forEach(function (sec) {
-        sec.classList.toggle("active", sec.id === "tab-" + tabName);
-      });
-      document.querySelectorAll(".nav-btn").forEach(function (btn) {
-        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
-      });
-      window.scrollTo(0, 0);
-    }
-
-    function applyText() {
-      const t = TEXT[currentLang];
-      document.getElementById("tBlessing").textContent = t.blessing;
-      document.getElementById("coupleNamesText").textContent = t.couple;
-      document.getElementById("weddingDateText").textContent = t.date;
-      document.getElementById("tInviteHeading").textContent = t.inviteHeading;
-      document.getElementById("tInviteBody").textContent = t.inviteBody;
-      document.getElementById("tUploadPhoto").textContent = t.uploadPhoto;
-      document.getElementById("goGiftBtn").textContent = t.goGift;
-      document.getElementById("tColorTitle").textContent = t.colorTitle;
-      document.getElementById("tCustomColor").textContent = t.customColor;
-      document.getElementById("tFontTitle").textContent = t.fontTitle;
-      document.getElementById("tScheduleTitle").textContent = t.scheduleTitle;
-      document.getElementById("tSched1").textContent = t.sched1;
-      document.getElementById("tSched2").textContent = t.sched2;
-      document.getElementById("tSched3").textContent = t.sched3;
-      document.getElementById("tVenueTitle").textContent = t.venueTitle;
-      document.getElementById("tVenuePlace").textContent = t.venuePlace;
-      document.getElementById("tVenueAddr").textContent = t.venueAddr;
-      document.getElementById("tMapBtn").textContent = t.mapBtn;
-      document.getElementById("tGiftTitle").textContent = t.giftTitle;
-      document.getElementById("tGiftDesc").textContent = t.giftDesc;
-      document.getElementById("tUploadQr").textContent = t.uploadQr;
-      document.getElementById("copyPhoneBtn").textContent = t.copyBtn;
-      document.getElementById("tWishTitle").textContent = t.wishTitle;
-      document.getElementById("sendWishBtn").textContent = t.sendWish;
-      document.getElementById("navInvite").textContent = t.navInvite;
-      document.getElementById("navDesign").textContent = t.navDesign;
-      document.getElementById("navSchedule").textContent = t.navSchedule;
-      document.getElementById("navVenue").textContent = t.navVenue;
-      document.getElementById("navGift").textContent = t.navGift;
-
-      const guestObj = guestCode && GUESTS[guestCode];
-      if (guestObj) {
-        const gName = guestObj[currentLang] || guestObj.en || guestObj.my;
-        document.getElementById("guestGreeting").textContent = t.greetPrefix + gName;
-      } else {
-        document.getElementById("guestGreeting").textContent = t.defaultGuest;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function applyThemeColor(c) {
-      const root = document.documentElement;
-      root.style.setProperty("--theme-primary", c.primary);
-      root.style.setProperty("--theme-dark", c.dark);
-      root.style.setProperty("--theme-soft", c.soft);
-      root.style.setProperty("--theme-border", c.border);
-      root.style.setProperty("--page-bg", c.page);
-      root.style.setProperty("--accent-title", c.title);
-      document.getElementById("customColorPicker").value = c.primary;
+    let state = loadState();
+    let lang = "my";
+    const params = new URLSearchParams(window.location.search);
+    const viewMode = params.get("view") || "guest";
+    const guestParam = params.get("g");
+    const directName = params.get("to");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Build Preset Color Swatches
-    const colorGrid = document.getElementById("colorGrid");
-    THEME_COLORS.forEach(function (c, idx) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "color-chip" + (idx === 0 ? " selected" : "");
-      btn.style.background = c.soft;
-      btn.style.color = c.dark;
-      btn.style.boxShadow = "inset 0 -4px 0 " + c.primary;
-      btn.textContent = c.name;
-      btn.addEventListener("click", function () {
-        document.querySelectorAll(".color-chip").forEach(function (el) { el.classList.remove("selected"); });
-        btn.classList.add("selected");
-        applyThemeColor(c);
+    function applyTheme() {
+      document.documentElement.style.setProperty("--primary", state.primaryColor);
+      document.documentElement.style.setProperty("--font-main", state.font);
+    }
+
+    function calcBilling() {
+      const total = state.guests.length;
+      const extra = Math.max(0, total - FREE_LIMIT);
+      const due = extra * Number(state.pricePerExtra || 0);
+      return { total, extra, due };
+    }
+
+    function renderGuestView() {
+      const matched = state.guests.find(g => g.code === guestParam);
+      const guestDisplay = directName || (matched && matched.name) || state.defaultGuest;
+
+      document.getElementById("vCoverTag").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Reception Invitation";
+      document.getElementById("vCoverCouple").textContent = state.groomName + " & " + state.brideName;
+      document.getElementById("vGuestPrefix").textContent = lang === "my" ? state.guestPrefixMy : state.guestPrefixEn;
+      document.getElementById("vGuestName").textContent = guestDisplay;
+      document.getElementById("vCoverDate").textContent = state.metaDate.replace(/\n/g, " ");
+
+      document.getElementById("vFormalTitle").textContent = lang === "my" ? "မင်္ဂလာဧည့်ခံပွဲ ဖိတ်ကြားလွှာ" : "Wedding Invitation";
+      document.getElementById("vGroomParents").textContent = state.groomParents;
+      document.getElementById("vGroomName").textContent = state.groomName;
+      document.getElementById("vGroomCred").textContent = state.groomCred;
+      document.getElementById("vAndText").textContent = lang === "my" ? "နှင့်" : "&";
+      document.getElementById("vBrideParents").textContent = state.brideParents;
+      document.getElementById("vBrideName").textContent = state.brideName;
+      document.getElementById("vBrideCred").textContent = state.brideCred;
+      document.getElementById("vInviteLine").textContent =
+        lang === "my"
+          ? "တို့၏ “မင်္ဂလာဧည့်ခံပွဲ” သို့ ကြွရောက်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။"
+          : "cordially request the honor of your presence at their Wedding Reception.";
+
+      document.getElementById("lblDate").textContent = lang === "my" ? "မင်္ဂလာနေ့ရက်" : "Date";
+      document.getElementById("lblTime").textContent = lang === "my" ? "မင်္ဂလာအချိန်" : "Time";
+      document.getElementById("lblPlace").textContent = lang === "my" ? "မင်္ဂလာနေရာ" : "Venue";
+      document.getElementById("vMetaDate").textContent = state.metaDate;
+      document.getElementById("vMetaTime").textContent = state.metaTime;
+      document.getElementById("vMetaPlace").textContent = state.metaPlace;
+
+      document.getElementById("vVenueDetail").textContent = state.metaPlace;
+      document.getElementById("vMapBtn").href = state.mapUrl || "#";
+      document.getElementById("vQrName").textContent = state.qrName;
+      document.getElementById("vQrPhone").textContent = state.qrPhone;
+
+      const schedBox = document.getElementById("guestScheduleList");
+      schedBox.innerHTML = "";
+      state.schedules.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "schedule-item";
+        div.innerHTML = `<div><div class="sched-time"></div><div class="sched-title"></div></div>`;
+        div.querySelector(".sched-time").textContent = item.time;
+        div.querySelector(".sched-title").textContent = item.title;
+        schedBox.appendChild(div);
       });
-      colorGrid.appendChild(btn);
+    }
+
+    function renderHostView() {
+      document.getElementById("inGuestPrefix").value = state.guestPrefixMy;
+      document.getElementById("inDefaultGuest").value = state.defaultGuest;
+      document.getElementById("inGroomParents").value = state.groomParents;
+      document.getElementById("inGroomName").value = state.groomName;
+      document.getElementById("inGroomCred").value = state.groomCred;
+      document.getElementById("inBrideParents").value = state.brideParents;
+      document.getElementById("inBrideName").value = state.brideName;
+      document.getElementById("inBrideCred").value = state.brideCred;
+      document.getElementById("inMetaDate").value = state.metaDate;
+      document.getElementById("inMetaTime").value = state.metaTime;
+      document.getElementById("inMetaPlace").value = state.metaPlace;
+      document.getElementById("inMapUrl").value = state.mapUrl;
+      document.getElementById("inPrimaryColor").value = state.primaryColor;
+      document.getElementById("inFont").value = state.font;
+      document.getElementById("inQrName").value = state.qrName;
+      document.getElementById("inQrPhone").value = state.qrPhone;
+
+      const hostSched = document.getElementById("hostScheduleList");
+      hostSched.innerHTML = "";
+      state.schedules.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "schedule-item";
+        const info = document.createElement("div");
+        info.innerHTML = `<div class="sched-time"></div><div class="sched-title"></div>`;
+        info.querySelector(".sched-time").textContent = s.time;
+        info.querySelector(".sched-title").textContent = s.title;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-danger";
+        del.textContent = "ဖျက်မည်";
+        del.onclick = () => {
+          state.schedules.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+        row.appendChild(info);
+        row.appendChild(del);
+        hostSched.appendChild(row);
+      });
+
+      const b = calcBilling();
+      document.getElementById("hostBillingSummary").textContent =
+        b.extra === 0
+          ? `လက်ရှိ ${b.total} / ${FREE_LIMIT} ဦး (Free Plan)`
+          : `လက်ရှိ ${b.total} ဦး (၃၀ ကျော် ${b.extra} ဦး — ကျသင့်ငွေ ${b.due.toLocaleString()} MMK)`;
+
+      const gList = document.getElementById("hostGuestList");
+      gList.innerHTML = "";
+      state.guests.forEach((g, idx) => {
+        const row = document.createElement("div");
+        row.className = "guest-row";
+        const label = document.createElement("span");
+        label.textContent = g.name;
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "5px";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn btn-soft";
+        copyBtn.style.padding = "4px 8px";
+        copyBtn.style.fontSize = "11px";
+        copyBtn.textContent = "Link Copy";
+        copyBtn.onclick = () => {
+          const base = window.location.origin + window.location.pathname;
+          const url = `${base}?g=${encodeURIComponent(g.code)}&to=${encodeURIComponent(g.name)}`;
+          navigator.clipboard?.writeText(url);
+          alert("Copied:\n" + url);
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "×";
+        delBtn.onclick = () => {
+          state.guests.splice(idx, 1);
+          saveState();
+          renderAll();
+        };
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(label);
+        row.appendChild(actions);
+        gList.appendChild(row);
+      });
+    }
+
+    function renderMonitorView() {
+      const b = calcBilling();
+      document.getElementById("mTotalGuests").textContent = b.total;
+      document.getElementById("mExtraGuests").textContent = b.extra;
+      document.getElementById("mAmountDue").textContent = b.due.toLocaleString();
+      document.getElementById("inPricePerExtra").value = state.pricePerExtra;
+    }
+
+    function renderAll() {
+      applyTheme();
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + (viewMode === "host" || viewMode === "monitor" ? viewMode : "guest")).classList.add("active");
+      document.getElementById("guestNav").style.display = viewMode === "guest" ? "grid" : "none";
+      document.getElementById("roleBadge").textContent =
+        viewMode === "monitor" ? "Monitor Side" : viewMode === "host" ? "Host Side" : "Guest Side";
+
+      renderGuestView();
+      if (viewMode === "host") renderHostView();
+      if (viewMode === "monitor") renderMonitorView();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sec = btn.dataset.sec;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".guest-section").forEach(s => s.classList.toggle("active", s.id === "gsec-" + sec));
+        window.scrollTo(0, 0);
+      });
     });
 
-    // Custom Color Picker
-    document.getElementById("customColorPicker").addEventListener("input", function (e) {
-      const hex = e.target.value;
-      document.querySelectorAll(".color-chip").forEach(function (el) { el.classList.remove("selected"); });
-      document.documentElement.style.setProperty("--theme-primary", hex);
-      document.documentElement.style.setProperty("--theme-dark", hex);
-      document.documentElement.style.setProperty("--theme-border", hex);
-    });
-
-    // Build 50 Font Select Options
-    const fontSelect = document.getElementById("fontSelect");
-    FONT_OPTIONS.forEach(function (f) {
-      const opt = document.createElement("option");
-      opt.value = f.css;
-      opt.textContent = f.label;
-      fontSelect.appendChild(opt);
-    });
-    fontSelect.addEventListener("change", function () {
-      document.documentElement.style.setProperty("--font-active", fontSelect.value);
-      document.getElementById("fontPreviewBox").style.fontFamily = fontSelect.value;
-    });
-
-    document.querySelectorAll(".nav-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
-    });
-    document.getElementById("goGiftBtn").addEventListener("click", function () { switchTab("gift"); });
-
-    document.getElementById("btnMy").addEventListener("click", function () {
-      currentLang = "my";
-      this.classList.add("active");
+    document.getElementById("btnMy").onclick = () => {
+      lang = "my";
+      document.getElementById("btnMy").classList.add("active");
       document.getElementById("btnEn").classList.remove("active");
-      applyText();
-    });
-    document.getElementById("btnEn").addEventListener("click", function () {
-      currentLang = "en";
-      this.classList.add("active");
+      renderGuestView();
+    };
+    document.getElementById("btnEn").onclick = () => {
+      lang = "en";
+      document.getElementById("btnEn").classList.add("active");
       document.getElementById("btnMy").classList.remove("active");
-      applyText();
-    });
+      renderGuestView();
+    };
 
-    document.querySelectorAll(".pay-tab").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        currentPay = tab.getAttribute("data-pay");
-        document.querySelectorAll(".pay-tab").forEach(function (b) { b.classList.remove("active"); });
-        tab.classList.add("active");
-        const data = PAY_DATA[currentPay];
-        document.getElementById("payBadge").textContent = data.label;
-        document.getElementById("payAccountName").textContent = data.name;
-        document.getElementById("payPhone").textContent = data.phone;
-        document.getElementById("qrImage").src = data.qr;
-      });
-    });
+    document.getElementById("btnSaveHost").onclick = () => {
+      state.guestPrefixMy = document.getElementById("inGuestPrefix").value.trim();
+      state.defaultGuest = document.getElementById("inDefaultGuest").value.trim();
+      state.groomParents = document.getElementById("inGroomParents").value.trim();
+      state.groomName = document.getElementById("inGroomName").value.trim();
+      state.groomCred = document.getElementById("inGroomCred").value;
+      state.brideParents = document.getElementById("inBrideParents").value.trim();
+      state.brideName = document.getElementById("inBrideName").value.trim();
+      state.brideCred = document.getElementById("inBrideCred").value;
+      state.metaDate = document.getElementById("inMetaDate").value;
+      state.metaTime = document.getElementById("inMetaTime").value;
+      state.metaPlace = document.getElementById("inMetaPlace").value;
+      state.mapUrl = document.getElementById("inMapUrl").value.trim();
+      state.primaryColor = document.getElementById("inPrimaryColor").value;
+      state.font = document.getElementById("inFont").value;
+      state.qrName = document.getElementById("inQrName").value.trim();
+      state.qrPhone = document.getElementById("inQrPhone").value.trim();
+      saveState();
+      renderAll();
+      alert("သိမ်းဆည်းပြီးပါပြီ။");
+    };
 
-    document.getElementById("copyPhoneBtn").addEventListener("click", function () {
-      const phone = document.getElementById("payPhone").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(phone);
-      alert("Copied: " + phone);
-    });
+    document.getElementById("btnPreviewGuest").onclick = () => {
+      window.open(window.location.origin + window.location.pathname, "_blank");
+    };
 
-    document.getElementById("coupleFileInput").addEventListener("change", function (e) {
-      const file = e.target.files && e.target.files[0];
-      if (file) document.getElementById("couplePhoto").src = URL.createObjectURL(file);
-    });
+    document.getElementById("btnAddSched").onclick = () => {
+      const time = document.getElementById("newSchedTime").value.trim();
+      const title = document.getElementById("newSchedTitle").value.trim();
+      if (!time || !title) return;
+      state.schedules.push({ time, title });
+      document.getElementById("newSchedTime").value = "";
+      document.getElementById("newSchedTitle").value = "";
+      saveState();
+      renderAll();
+    };
 
-    document.getElementById("qrFileInput").addEventListener("change", function (e) {
-      const file = e.target.files && e.target.files[0];
-      if (file) {
-        const url = URL.createObjectURL(file);
-        document.getElementById("qrImage").src = url;
-        PAY_DATA[currentPay].qr = url;
-      }
-    });
+    document.getElementById("btnAddGuest").onclick = () => {
+      const name = document.getElementById("newGuestName").value.trim();
+      if (!name) return;
+      state.guests.push({ code: "g" + Date.now().toString(36), name });
+      document.getElementById("newGuestName").value = "";
+      saveState();
+      renderAll();
+    };
 
-    document.getElementById("sendWishBtn").addEventListener("click", function () {
-      const nameInput = document.getElementById("wishName");
-      const msgInput = document.getElementById("wishMsg");
-      const name = nameInput.value.trim() || (currentLang === "my" ? "ဧည့်သည်တစ်ဦး" : "Guest");
-      const msg = msgInput.value.trim();
-      if (!msg) return;
+    document.getElementById("btnSaveRate").onclick = () => {
+      state.pricePerExtra = Math.max(0, Number(document.getElementById("inPricePerExtra").value) || 0);
+      saveState();
+      renderAll();
+      alert("နှုန်းထား သိမ်းပြီးပါပြီ။");
+    };
 
-      const item = document.createElement("div");
-      item.className = "wish-item";
-      const strong = document.createElement("strong");
-      strong.textContent = name + ": ";
-      item.appendChild(strong);
-      item.appendChild(document.createTextNode(msg));
-      document.getElementById("wishList").prepend(item);
-      msgInput.value = "";
-    });
+    document.getElementById("btnCopyQr").onclick = () => {
+      navigator.clipboard?.writeText(state.qrPhone);
+      alert("Copied: " + state.qrPhone);
+    };
 
-    applyText();
+    renderAll();
   </script>
 </body>
 </html>
