@@ -1,0 +1,16 @@
+Guest Side
+      │
+      ▼
+ invitation.yourdomain.com/invite/abc123
+      │
+      ▼
+Next.js Website
+      │
+      ▼
+Supabase Database
+      │
+      ▼
+Storage (Photos / Music)
+      │
+      ▼
+Admin Dashboard
