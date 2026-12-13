@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Side - Admin Quota Control</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 16px; background: #121417; color: #f3f4f6; }
+    .card { background: #1e2229; padding: 18px; border-radius: 14px; margin-bottom: 14px; }
+    button { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-right: 8px; }
+    .unlock { background: #10b981; color: #052e16; }
+    .reset { background: #f59e0b; color: #271500; }
+  </style>
+</head>
+<body>
+  <h2>Monitor Side — Free 30 Quota & Unlock Control</h2>
+
+  <div class="card">
+    <p>Free Quota အသုံးပြုပြီး အရေအတွက်: <strong id="usedCount">0</strong> / <strong id="limitCount">30</strong></p>
+    <p>လက်ရှိ Event Status: <strong id="evStatus">-</strong></p>
+    <button class="unlock" onclick="unlockPaid()">Unlock Paid (ငွေရှင်းပြီး ဖွင့်ပေးရန်)</button>
+    <button class="reset" onclick="resetDemo()">Reset Demo Data</button>
+  </div>
+
+  <script>
+    function renderMonitor() {
+      const used = Number(localStorage.getItem("used_free_count") || "0");
+      const limit = Number(localStorage.getItem("free_quota_limit") || "30");
+      const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
+
+      document.getElementById("usedCount").textContent = used;
+      document.getElementById("limitCount").textContent = limit;
+      document.getElementById("evStatus").textContent = ev.status || "not_created";
+    }
+
+    function unlockPaid() {
+      const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
+      if (!ev.created) return alert("Event data မရှိသေးပါ။");
+      ev.status = "paid_unlocked";
+      localStorage.setItem("wedding_event_data", JSON.stringify(ev));
+      renderMonitor();
+      alert("Paid Unlock လုပ်ပြီးပါပြီ။ Guest ဖိတ်စာ ဖွင့်ကြည့်နိုင်ပါပြီ။");
+    }
+
+    function resetDemo() {
+      localStorage.removeItem("wedding_event_data");
+      localStorage.setItem("used_free_count", "0");
+      localStorage.setItem("free_quota_limit", "30");
+      renderMonitor();
+      alert("Demo Data ပြန် Reset လုပ်ပြီးပါပြီ။");
+    }
+
+    renderMonitor();
+  </script>
+</body>
+</html>
