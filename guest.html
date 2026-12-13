@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>မင်္ဂလာဖိတ်ကြားလွှာ</title>
+  <style>
+    :root { --primary: #b8860b; --bg: #fffaf0; --card: #ffffff; --text: #2b2118; }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    .top-bar { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 50; pointer-events: none; }
+    .top-btn { pointer-events: auto; background: rgba(255,255,255,0.92); border: 1px solid #e5d5b5; border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    section { max-width: 520px; margin: 16px auto; padding: 20px; background: var(--card); border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+    .cover { text-align: center; padding-top: 44px; }
+    .couple-img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; margin: 12px 0; }
+    .guest-badge { display: inline-block; padding: 8px 18px; border-radius: 999px; background: #f6d365; color: #2b1d0e; font-weight: 700; margin: 10px 0; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .gallery-grid img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; }
+    .qr-box { text-align: center; margin-top: 12px; }
+    .qr-box img.qr-img { width: 190px; height: 190px; object-fit: contain; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid #eee; }
+    .lock-screen { max-width: 440px; margin: 80px auto; padding: 28px; text-align: center; background: #fff; border-radius: 16px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #eee; display: flex; justify-content: space-around; padding: 8px 4px; z-index: 50; }
+    .bottom-nav a { text-decoration: none; color: #555; font-size: 11px; display: flex; flex-direction: column; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <button class="top-btn" onclick="toggleLang()">မြန်မာ / EN</button>
+    <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🔇 Music</button>
+  </div>
+  <audio id="bgMusic" loop></audio>
+
+  <div id="lockedView" class="lock-screen" style="display:none;">
+    <h2>ဖိတ်စာ ခေတ္တပိတ်ထားပါသည်</h2>
+    <p>Free quota ပြည့်သွားပါသဖြင့် Monitor Side မှ Unlock ပြုလုပ်ပြီးမှ ကြည့်ရှုနိုင်ပါမည်။</p>
+  </div>
+
+  <main id="inviteContent">
+    <section id="sec-home" class="cover">
+      <div id="lblTitle">မင်္ဂလာဖိတ်ကြားလွှာ</div>
+      <h1 id="coupleNames">ကိုအောင် ♥ မအေး</h1>
+      <div class="guest-badge" id="guestNameBadge">ဖိတ်ကြားအပ်ပါသည် - ဧည့်သည်</div>
+      <img id="coverPhoto" class="couple-img" style="display:none;" alt="Couple" />
+      <p id="inviteText">ကျွန်ုပ်တို့၏ မင်္ဂလာမော်ကွန်းပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။</p>
+      <p><strong id="eventDateTime">၂၀၂၆ ဒီဇင်ဘာ ၂၀ | 09:00 AM</strong></p>
+      <div style="font-size:13px; color:#7a6652;">↓ Scroll down</div>
+    </section>
+
+    <section id="sec-schedule">
+      <h3 id="lblSchedule">အစီအစဉ်များ</h3>
+      <ul id="scheduleList"></ul>
+    </section>
+
+    <section id="sec-venue">
+      <h3 id="lblVenue">ကျင်းပမည့် နေရာ</h3>
+      <p><strong id="venueName">မင်္ဂလာခန်းမ</strong></p>
+      <p id="venueAddress">အမှတ် (၁၂)၊ ပြည်လမ်း</p>
+      <a id="mapLink" href="https://maps.google.com" target="_blank">Google Maps ကြည့်ရန်</a>
+      <div class="gallery-grid" id="venuePhotos"></div>
+    </section>
+
+    <section id="sec-gift">
+      <h3 id="lblGift">လက်ဖွဲ့ QR</h3>
+      <div id="giftList"></div>
+    </section>
+
+    <section id="sec-wishes">
+      <h3 id="lblWishes">ဆုတောင်းစာများ</h3>
+      <input id="wishInput" placeholder="ဆုတောင်းစာ ရေးပါ..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc;" />
+      <button onclick="addWish()" style="margin-top:8px; padding:8px 14px; border:none; border-radius:8px; background:#b8860b; color:#fff; cursor:pointer;">ပို့မည်</button>
+      <ul id="wishList" style="margin-top:12px; padding-left:18px;"></ul>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="#sec-home"><span>🏠</span><span>Home</span></a>
+    <a href="#sec-schedule" id="navSchedule"><span>📅</span><span>Schedule</span></a>
+    <a href="#sec-venue"><span>📍</span><span>Venue</span></a>
+    <a href="#sec-gift"><span>🎁</span><span>QR Gift</span></a>
+    <a href="#sec-wishes"><span>💌</span><span>Wishes</span></a>
+  </nav>
+
+  <script>
+    const raw = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
+    const params = new URLSearchParams(window.location.search);
+    const guestName = params.get("to") || "မိတ်ဆွေ";
+    document.getElementById("guestNameBadge").textContent = "ဖိတ်ကြားအပ်ပါသည် - " + guestName;
+
+    if (raw.status === "pending_payment") {
+      document.getElementById("lockedView").style.display = "block";
+      document.getElementById("inviteContent").style.display = "none";
+    }
+
+    if (raw.groom || raw.bride) {
+      document.getElementById("coupleNames").textContent = `${raw.groom || ""} ♥ ${raw.bride || ""}`;
+    }
+    if (raw.inviteText) document.getElementById("inviteText").textContent = raw.inviteText;
+    if (raw.dateTime) document.getElementById("eventDateTime").textContent = raw.dateTime;
+    if (raw.coverPhoto) {
+      const cp = document.getElementById("coverPhoto");
+      cp.src = raw.coverPhoto;
+      cp.style.display = "block";
+    }
+    if (raw.venueName) document.getElementById("venueName").textContent = raw.venueName;
+    if (raw.venueAddress) document.getElementById("venueAddress").textContent = raw.venueAddress;
+    if (raw.mapLink) document.getElementById("mapLink").href = raw.mapLink;
+
+    if (raw.showSchedule === false) {
+      document.getElementById("sec-schedule").style.display = "none";
+      document.getElementById("navSchedule").style.display = "none";
+    } else {
+      const list = raw.schedule || ["09:00 AM - မင်္ဂလာအခမ်းအနား စတင်ခြင်း"];
+      const ul = document.getElementById("scheduleList");
+      list.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+    }
+
+    const vWrap = document.getElementById("venuePhotos");
+    (raw.venuePhotos || []).forEach(src => {
+      const img = document.createElement("img");
+      img.src = src;
+      vWrap.appendChild(img);
+    });
+
+    const gWrap = document.getElementById("giftList");
+    (raw.giftQrList || []).forEach(g => {
+      if (!g.qrUrl && !g.couplePhoto && !g.label) return;
+      const div = document.createElement("div");
+      div.className = "qr-box";
+      div.innerHTML = `
+        ${g.couplePhoto ? `<img src="${g.couplePhoto}" class="couple-img" style="max-height:180px;">` : ""}
+        <p><strong>${g.label || ""}</strong></p>
+        ${g.qrUrl ? `<img src="${g.qrUrl}" class="qr-img">` : ""}
+      `;
+      gWrap.appendChild(div);
+    });
+
+    function renderWishes() {
+      const ul = document.getElementById("wishList");
+      ul.innerHTML = "";
+      (raw.wishes || []).forEach(w => {
+        const li = document.createElement("li");
+        li.textContent = w;
+        ul.appendChild(li);
+      });
+    }
+    function addWish() {
+      const inp = document.getElementById("wishInput");
+      if (!inp.value.trim()) return;
+      raw.wishes = raw.wishes || [];
+      raw.wishes.unshift(`${guestName}: ${inp.value.trim()}`);
+      localStorage.setItem("wedding_event_data", JSON.stringify(raw));
+      inp.value = "";
+      renderWishes();
+    }
+    renderWishes();
+
+    const audio = document.getElementById("bgMusic");
+    if (raw.musicUrl) audio.src = raw.musicUrl;
+    let playing = false;
+    function toggleMusic() {
+      if (!audio.src) return alert("သီချင်းဖိုင် မထည့်ရသေးပါ။");
+      if (audio.paused) { audio.play(); playing = true; document.getElementById("musicBtn").textContent = "🔊 Music"; }
+      else { audio.pause(); playing = false; document.getElementById("musicBtn").textContent = "🔇 Music"; }
+    }
+    document.body.addEventListener("click", () => {
+      if (!playing && audio.src) {
+        audio.play().then(() => { playing = true; document.getElementById("musicBtn").textContent = "🔊 Music"; }).catch(() => {});
+      }
+    }, { once: true });
+
+    let lang = "my";
+    function toggleLang() {
+      lang = lang === "my" ? "en" : "my";
+      document.getElementById("lblTitle").textContent = lang === "my" ? "မင်္ဂလာဖိတ်ကြားလွှာ" : "WEDDING INVITATION";
+      document.getElementById("lblSchedule").textContent = lang === "my" ? "အစီအစဉ်များ" : "SCHEDULE";
+      document.getElementById("lblVenue").textContent = lang === "my" ? "ကျင်းပမည့် နေရာ" : "VENUE";
+      document.getElementById("lblGift").textContent = lang === "my" ? "လက်ဖွဲ့ QR" : "WEDDING GIFT QR";
+      document.getElementById("lblWishes").textContent = lang === "my" ? "ဆုတောင်းစာများ" : "WISHES";
+    }
+  </script>
+</body>
+</html>
