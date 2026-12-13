@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor Side - Support & Quota Control</title>
+  <title>Monitor Side - Admin & Quota Control</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 660px; margin: 24px auto; padding: 16px; background: #0f172a; color: #f8fafc; }
-    .card { background: #1e293b; padding: 18px; border-radius: 14px; margin-bottom: 14px; }
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 20px auto; padding: 16px; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; padding: 18px; border-radius: 14px; margin-bottom: 14px; border: 1px solid #334155; }
+    h2, h3 { margin-top: 0; }
+    label { display: block; margin-top: 10px; font-size: 13px; color: #cbd5e1; }
     input, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; margin-top: 6px; }
     button { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 10px; margin-right: 8px; }
     .unlock { background: #10b981; color: #052e16; }
     .reply { background: #38bdf8; color: #082f49; }
+    .limit-btn { background: #a855f7; color: #fff; }
     .reset { background: #f59e0b; color: #271500; }
     .issue-box { background: #0f172a; padding: 12px; border-radius: 10px; border-left: 4px solid #f59e0b; margin-top: 8px; }
   </style>
@@ -19,10 +22,10 @@
   <h2>Monitor Side — Quota ထိန်းချုပ်မှု နှင့် Host လိုအပ်ချက် ဖြေရှင်းရေး</h2>
 
   <div class="card">
-    <p>Free Quota သုံးပြီး အရေအတွက်: <strong id="usedCount">0</strong> / <strong id="limitCount">30</strong></p>
+    <p>Free Quota အသုံးပြုပြီး အရေအတွက်: <strong id="usedCount">0</strong> / <strong id="limitCount">30</strong></p>
     <label>Free Quota Limit ပြင်ရန် (Default: 30)</label>
     <input id="newLimitInput" type="number" min="0" />
-    <button onclick="saveLimit()" style="background:#a855f7; color:#fff;">Limit သိမ်းမည်</button>
+    <button class="limit-btn" onclick="saveLimit()">Limit သိမ်းမည်</button>
     <button class="reset" onclick="resetDemo()">Reset All Data</button>
   </div>
 
@@ -34,7 +37,7 @@
       <p id="hostIssueText" style="margin:6px 0 0 0;">မရှိသေးပါ။</p>
     </div>
 
-    <label style="margin-top:12px; display:block;">Monitor ဘက်မှ ဖြေရှင်းချက် / Reply မှတ်စု</label>
+    <label>Monitor ဘက်မှ ဖြေရှင်းချက် / Reply မှတ်စု</label>
     <textarea id="replyInput" rows="2" placeholder="ဥပမာ - ငွေလွှဲအတည်ပြုပြီး Unlock ဖွင့်ပေးလိုက်ပါပြီ..."></textarea>
     <button class="reply" onclick="sendReply()">ဖြေရှင်းချက် ပို့မည်</button>
     <button class="unlock" onclick="unlockPaid()">Unlock Paid (ဖွင့်ပေးမည်)</button>
@@ -50,8 +53,10 @@
       document.getElementById("limitCount").textContent = limit;
       document.getElementById("newLimitInput").value = limit;
 
-      document.getElementById("coupleInfo").textContent = (ev.groom || ev.bride) ? `${ev.groom || ""} ♥ ${ev.bride || ""}` : "ဖန်တီးရသေးမရှိပါ";
-      document.getElementById("evStatus").textContent = ev.status || "not_created";
+      document.getElementById("coupleInfo").textContent = (ev.groom || ev.bride)
+        ? `${ev.groom || ""} ♥ ${ev.bride || ""}`
+        : "ဖန်တီးရသေးမရှိပါ";
+      document.getElementById("evStatus").textContent = ev.status || "free_granted";
       document.getElementById("hostIssueText").textContent = ev.hostIssueNote || "Host ဘက်မှ ပြဿနာ/လိုအပ်ချက် မရှိသေးပါ။";
       document.getElementById("replyInput").value = ev.monitorReply || "";
     }
@@ -68,12 +73,11 @@
       const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
       ev.monitorReply = document.getElementById("replyInput").value.trim();
       localStorage.setItem("wedding_event_data", JSON.stringify(ev));
-      alert("ဖြေရှင်းချက် သိမ်းပြီးပါပြီ။ Host Side မှာ မြင်ရပါမည်။");
+      alert("ဖြေရှင်းချက် သိမ်းပြီးပါပြီ။");
     }
 
     function unlockPaid() {
       const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
-      if (!ev.created) return alert("Event data မရှိသေးပါ။");
       ev.status = "paid_unlocked";
       localStorage.setItem("wedding_event_data", JSON.stringify(ev));
       renderAll();
