@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Host Side - ဖိတ်စာပြင်ဆင်ရန်</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 20px auto; padding: 16px; background: #f7f7f9; }
+    .box { background: #fff; padding: 18px; border-radius: 14px; margin-bottom: 14px; box-shadow: 0 3px 12px rgba(0,0,0,0.05); }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin-top: 14px; padding: 10px 16px; border: none; border-radius: 8px; background: #1e6f5c; color: #fff; font-weight: 600; cursor: pointer; }
+    .link-box { background: #eefaf5; padding: 10px; border-radius: 8px; margin-top: 10px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h2>Host Side — မင်္ဂလာဖိတ်စာ စီမံခန့်ခွဲရန်</h2>
+
+  <div class="box">
+    <label>ဖိတ်ကြားလွှာ Format (၁ - ၂၀)</label>
+    <select id="themeId"></select>
+
+    <label>သတို့သား နာမည်</label>
+    <input id="groom" value="ကိုအောင်" />
+
+    <label>သတို့သမီး နာမည်</label>
+    <input id="bride" value="မအေး" />
+
+    <label>ဖိတ်ကြားစာ</label>
+    <textarea id="inviteText" rows="3">ကျွန်ုပ်တို့၏ မင်္ဂလာမော်ကွန်းပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။</textarea>
+
+    <label>ရက်စွဲ နှင့် အချိန်</label>
+    <input id="dateTime" value="၂၀၂၆ ဒီဇင်ဘာ ၂၀ | 09:00 AM" />
+  </div>
+
+  <div class="box">
+    <label>
+      <input type="checkbox" id="showSchedule" checked style="width:auto;" />
+      အစီအစဉ် (Schedule) Section ပြသမည် (ပွဲပြီးလျှင် ဖြုတ်ထားနိုင်သည်)
+    </label>
+    <label>အစီအစဉ်များ (တစ်ကြောင်းလျှင် တစ်ခု ရေးပါ)</label>
+    <textarea id="scheduleText" rows="3">09:00 AM - မင်္ဂလာအခမ်းအနား စတင်ခြင်း
+11:00 AM - ဧည့်ခံကျွေးမွေးခြင်း</textarea>
+  </div>
+
+  <div class="box">
+    <label>ကျင်းပမည့် နေရာအမည်</label>
+    <input id="venueName" value="မင်္ဂလာခန်းမ" />
+    <label>လိပ်စာ</label>
+    <input id="venueAddress" value="အမှတ် (၁၂)၊ ပြည်လမ်း" />
+    <label>Google Maps Link</label>
+    <input id="mapLink" value="https://maps.google.com" />
+    <label>နေရာ Section တွင် ထည့်ပြမည့် စုံတွဲပုံများ (File ထဲမှ ရွေးပါ)</label>
+    <input type="file" id="venuePhotoFiles" accept="image/*" multiple />
+  </div>
+
+  <div class="box">
+    <label>Main စုံတွဲပုံ (File ထဲမှ ရွေးပါ)</label>
+    <input type="file" id="coverPhotoFile" accept="image/*" />
+
+    <label>နောက်ခံသီချင်း Music (MP3 / Audio File ထဲမှ ရွေးပါ)</label>
+    <input type="file" id="musicFile" accept="audio/*" />
+
+    <label>လက်ဖွဲ့ QR အချက်အလက် (နာမည် / အကောင့်)</label>
+    <input id="qrLabel" value="KBZPay - ကိုအောင် / မအေး" />
+    <label>လက်ဖွဲ့ QR ပုံ (File ထဲမှ ရွေးပါ)</label>
+    <input type="file" id="qrPhotoFile" accept="image/*" />
+    <label>လက်ဖွဲ့ QR ဘေးတွင် တွဲပြမည့် စုံတွဲပုံ (File ထဲမှ ရွေးပါ)</label>
+    <input type="file" id="qrCouplePhotoFile" accept="image/*" />
+  </div>
+
+  <div class="box">
+    <label>ဧည့်သည်တစ်ဦးချင်းစီအတွက် ဖိတ်စာ Link ထုတ်ရန် (ဧည့်သည်နာမည် ထည့်ပါ)</label>
+    <input id="sampleGuest" placeholder="ဥပမာ - Mg Mg" oninput="updateGuestLink()" />
+    <div class="link-box" id="guestShareLink"></div>
+    <button onclick="saveEvent()">Save & Publish ဖိတ်စာ</button>
+  </div>
+
+  <script>
+    // Format 1 - 20 Dropdown
+    const themeSel = document.getElementById("themeId");
+    for (let i = 1; i <= 20; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `Format ${i}`;
+      themeSel.appendChild(opt);
+    }
+
+    // Image Compression Helper (ဖုန်းပုံ size ချုံ့ရန်)
+    function compressImage(file, maxWidth = 1000) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, maxWidth / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateGuestLink() {
+      const g = encodeURIComponent(document.getElementById("sampleGuest").value.trim() || "Guest");
+      const base = window.location.href.replace("host.html", "index.html").split("?")[0];
+      document.getElementById("guestShareLink").textContent = `${base}?to=${g}`;
+    }
+    updateGuestLink();
+
+    async function saveEvent() {
+      // TODO: Production တွင် Supabase Storage သို့ upload တင်ပြီး URL သိမ်းပါ
+      const existing = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
+
+      // Free 30 Quota Check
+      let usedFree = Number(localStorage.getItem("used_free_count") || "0");
+      const freeLimit = Number(localStorage.getItem("free_quota_limit") || "30");
+      let status = existing.status || "free_granted";
+
+      if (!existing.created) {
+        if (usedFree < freeLimit) {
+          usedFree += 1;
+          localStorage.setItem("used_free_count", String(usedFree));
+          status = "free_granted";
+        } else {
+          status = "pending_payment";
+        }
+      }
+
+      const coverInput = document.getElementById("coverPhotoFile").files[0];
+      const musicInput = document.getElementById("musicFile").files[0];
+      const qrInput = document.getElementById("qrPhotoFile").files[0];
+      const qrCoupleInput = document.getElementById("qrCouplePhotoFile").files[0];
+      const venueFiles = Array.from(document.getElementById("venuePhotoFiles").files || []);
+
+      const coverPhoto = coverInput ? await compressImage(coverInput) : (existing.coverPhoto || "https://via.placeholder.com/500x350?text=Couple+Photo");
+      const musicUrl = musicInput ? await fileToDataUrl(musicInput) : (existing.musicUrl || "");
+      const qrUrl = qrInput ? await compressImage(qrInput, 700) : (existing.giftQrList?.[0]?.qrUrl || "https://via.placeholder.com/200?text=QR");
+      const qrCouplePhoto = qrCoupleInput ? await compressImage(qrCoupleInput, 800) : (existing.giftQrList?.[0]?.couplePhoto || "");
+      const venuePhotos = venueFiles.length
+        ? await Promise.all(venueFiles.map(f => compressImage(f, 900)))
+        : (existing.venuePhotos || []);
+
+      const newData = {
+        created: true,
+        status,
+        themeId: Number(document.getElementById("themeId").value),
+        groom: document.getElementById("groom").value.trim(),
+        bride: document.getElementById("bride").value.trim(),
+        inviteText: document.getElementById("inviteText").value.trim(),
+        dateTime: document.getElementById("dateTime").value.trim(),
+        coverPhoto,
+        musicUrl,
+        showSchedule: document.getElementById("showSchedule").checked,
+        schedule: document.getElementById("scheduleText").value.split("\n").map(s => s.trim()).filter(Boolean),
+        venueName: document.getElementById("venueName").value.trim(),
+        venueAddress: document.getElementById("venueAddress").value.trim(),
+        mapLink: document.getElementById("mapLink").value.trim(),
+        venuePhotos,
+        giftQrList: [{
+          label: document.getElementById("qrLabel").value.trim(),
+          qrUrl,
+          couplePhoto: qrCouplePhoto
+        }],
+        wishes: existing.wishes || []
+      };
+
+      localStorage.setItem("wedding_event_data", JSON.stringify(newData));
+      alert(status === "pending_payment"
+        ? "Free အယောက် ၃၀ ပြည့်သွားပါသဖြင့် Monitor Side မှ Unlock လုပ်ပေးပြီးမှ Guest ဖိတ်စာ ပွင့်ပါမည်။"
+        : "ဖိတ်စာ သိမ်းဆည်းပြီးပါပြီ! Guest Link ကို ဖွင့်ကြည့်နိုင်ပါပြီ။");
+    }
+  </script>
+</body>
+</html>
