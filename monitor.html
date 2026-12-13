@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor Side - Admin & Quota Control</title>
+  <title>Monitor Side - Admin & Support</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 680px; margin: 20px auto; padding: 16px; background: #0f172a; color: #f8fafc; }
     .card { background: #1e293b; padding: 18px; border-radius: 14px; margin-bottom: 14px; border: 1px solid #334155; }
-    h2, h3 { margin-top: 0; }
     label { display: block; margin-top: 10px; font-size: 13px; color: #cbd5e1; }
     input, textarea { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; margin-top: 6px; }
     button { padding: 9px 14px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 10px; margin-right: 8px; }
     .unlock { background: #10b981; color: #052e16; }
     .reply { background: #38bdf8; color: #082f49; }
-    .limit-btn { background: #a855f7; color: #fff; }
-    .reset { background: #f59e0b; color: #271500; }
+    .load-btn { background: #a855f7; color: #fff; }
     .issue-box { background: #0f172a; padding: 12px; border-radius: 10px; border-left: 4px solid #f59e0b; margin-top: 8px; }
   </style>
 </head>
@@ -22,77 +20,72 @@
   <h2>Monitor Side — Quota ထိန်းချုပ်မှု နှင့် Host လိုအပ်ချက် ဖြေရှင်းရေး</h2>
 
   <div class="card">
-    <p>Free Quota အသုံးပြုပြီး အရေအတွက်: <strong id="usedCount">0</strong> / <strong id="limitCount">30</strong></p>
-    <label>Free Quota Limit ပြင်ရန် (Default: 30)</label>
-    <input id="newLimitInput" type="number" min="0" />
-    <button class="limit-btn" onclick="saveLimit()">Limit သိမ်းမည်</button>
-    <button class="reset" onclick="resetDemo()">Reset All Data</button>
-  </div>
-
-  <div class="card">
-    <h3>လက်ရှိ Event & Host ပြဿနာ / လိုအပ်ချက်</h3>
-    <p>စုံတွဲ: <strong id="coupleInfo">-</strong> | Status: <strong id="evStatus">-</strong></p>
+    <label>စစ်ဆေးမည့် Event ID</label>
+    <input id="targetEventId" value="my-wedding-01" />
+    <button class="load-btn" onclick="loadEvent()">Event Data ခေါ်ကြည့်မည်</button>
+    <p style="margin-top:12px;">စုံတွဲ: <strong id="coupleInfo">-</strong> | Status: <strong id="evStatus">-</strong></p>
     <div class="issue-box">
       <strong>Host ဘက်မှ တင်ပြချက်:</strong>
       <p id="hostIssueText" style="margin:6px 0 0 0;">မရှိသေးပါ။</p>
     </div>
 
-    <label>Monitor ဘက်မှ ဖြေရှင်းချက် / Reply မှတ်စု</label>
-    <textarea id="replyInput" rows="2" placeholder="ဥပမာ - ငွေလွှဲအတည်ပြုပြီး Unlock ဖွင့်ပေးလိုက်ပါပြီ..."></textarea>
+    <label>Monitor ဘက်မှ ဖြေရှင်းချက် / Reply</label>
+    <textarea id="replyInput" rows="2"></textarea>
     <button class="reply" onclick="sendReply()">ဖြေရှင်းချက် ပို့မည်</button>
     <button class="unlock" onclick="unlockPaid()">Unlock Paid (ဖွင့်ပေးမည်)</button>
   </div>
 
   <script>
-    function renderAll() {
-      const used = Number(localStorage.getItem("used_free_count") || "0");
-      const limit = Number(localStorage.getItem("free_quota_limit") || "30");
-      const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
+    const SUPABASE_URL = "https://pvjehgkzyroazammkiem.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_584qsFgiSpSGW6zkKxZYZA_pp5rd1il";
 
-      document.getElementById("usedCount").textContent = used;
-      document.getElementById("limitCount").textContent = limit;
-      document.getElementById("newLimitInput").value = limit;
+    let loadedEvent = null;
 
-      document.getElementById("coupleInfo").textContent = (ev.groom || ev.bride)
-        ? `${ev.groom || ""} ♥ ${ev.bride || ""}`
-        : "ဖန်တီးရသေးမရှိပါ";
-      document.getElementById("evStatus").textContent = ev.status || "free_granted";
-      document.getElementById("hostIssueText").textContent = ev.hostIssueNote || "Host ဘက်မှ ပြဿနာ/လိုအပ်ချက် မရှိသေးပါ။";
-      document.getElementById("replyInput").value = ev.monitorReply || "";
+    async function loadEvent() {
+      const evId = document.getElementById("targetEventId").value.trim() || "my-wedding-01";
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/wedding_events?event_id=eq.${encodeURIComponent(evId)}&select=data`, {
+        headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
+      });
+      const rows = await res.json();
+      if (!rows?.[0]?.data) return alert("ဒီ Event ID အတွက် Data မတွေ့သေးပါ။ Host Side မှာ အရင် Save ပါ။");
+
+      loadedEvent = rows[0].data;
+      document.getElementById("coupleInfo").textContent = `${loadedEvent.groom || ""} ♥ ${loadedEvent.bride || ""}`;
+      document.getElementById("evStatus").textContent = loadedEvent.status || "free_granted";
+      document.getElementById("hostIssueText").textContent = loadedEvent.hostIssueNote || "ပြဿနာ/လိုအပ်ချက် မရှိသေးပါ။";
+      document.getElementById("replyInput").value = loadedEvent.monitorReply || "";
     }
 
-    function saveLimit() {
-      const val = Number(document.getElementById("newLimitInput").value);
-      if (isNaN(val) || val < 0) return alert("မှန်ကန်သော ဂဏန်းထည့်ပါ။");
-      localStorage.setItem("free_quota_limit", String(val));
-      renderAll();
-      alert("Free Limit ပြင်ပြီးပါပြီ။");
+    async function saveBack() {
+      const evId = document.getElementById("targetEventId").value.trim() || "my-wedding-01";
+      if (!loadedEvent) return alert("အရင် Event Data ခေါ်ကြည့်မည် နှိပ်ပါ။");
+
+      await fetch(`${SUPABASE_URL}/rest/v1/wedding_events?on_conflict=event_id`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Prefer": "resolution=merge-duplicates"
+        },
+        body: JSON.stringify([{ event_id: evId, data: loadedEvent, updated_at: new Date().toISOString() }])
+      });
     }
 
-    function sendReply() {
-      const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
-      ev.monitorReply = document.getElementById("replyInput").value.trim();
-      localStorage.setItem("wedding_event_data", JSON.stringify(ev));
-      alert("ဖြေရှင်းချက် သိမ်းပြီးပါပြီ။");
+    async function sendReply() {
+      if (!loadedEvent) return alert("အရင် Event Data ခေါ်ကြည့်မည် နှိပ်ပါ။");
+      loadedEvent.monitorReply = document.getElementById("replyInput").value.trim();
+      await saveBack();
+      alert("ဖြေရှင်းချက် ပို့ပြီးပါပြီ။");
     }
 
-    function unlockPaid() {
-      const ev = JSON.parse(localStorage.getItem("wedding_event_data") || "{}");
-      ev.status = "paid_unlocked";
-      localStorage.setItem("wedding_event_data", JSON.stringify(ev));
-      renderAll();
-      alert("Paid Unlock လုပ်ပြီးပါပြီ။");
+    async function unlockPaid() {
+      if (!loadedEvent) return alert("အရင် Event Data ခေါ်ကြည့်မည် နှိပ်ပါ။");
+      loadedEvent.status = "paid_unlocked";
+      await saveBack();
+      document.getElementById("evStatus").textContent = "paid_unlocked";
+      alert("Unlock လုပ်ပြီးပါပြီ။");
     }
-
-    function resetDemo() {
-      localStorage.removeItem("wedding_event_data");
-      localStorage.setItem("used_free_count", "0");
-      localStorage.setItem("free_quota_limit", "30");
-      renderAll();
-      alert("Data အားလုံး Reset လုပ်ပြီးပါပြီ။");
-    }
-
-    renderAll();
   </script>
 </body>
 </html>
