@@ -1,0 +1,27 @@
+myanmar-wedding-app/
+├── index.html
+├── package.json
+├── tailwind.config.js
+├── .env
+├── supabase/
+│   └── schema.sql
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── index.css
+    ├── lib/
+    │   └── supabase.js
+    ├── i18n/
+    │   ├── translations.js
+    │   └── LanguageContext.jsx
+    ├── config/
+    │   └── designSystem.js
+    ├── utils/
+    │   └── icsGenerator.js
+    ├── components/
+    │   ├── LanguageToggle.jsx
+    │   ├── AudioPlayer.jsx
+    │   └── InvitationCard.jsx
+    └── pages/
+        ├── HostDashboard.jsx
+        └── GuestView.jsx
