@@ -11,7 +11,7 @@
     label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; font-size: 14px; }
     input, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
     button { margin-top: 12px; padding: 10px 16px; border: none; border-radius: 8px; background: #0f766e; color: #fff; font-weight: 600; cursor: pointer; margin-right: 6px; }
-    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; margin-top: 10px; max-height: 440px; overflow-y: auto; padding-right: 4px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 9px; margin-top: 10px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
     .theme-card { border: 2px solid #e5e7eb; border-radius: 11px; padding: 8px; cursor: pointer; text-align: center; background: #fafafa; }
     .theme-card.active { border-color: #b45309; box-shadow: 0 0 0 2px rgba(180,83,9,0.28); background: #fffbeb; }
     .theme-swatch { height: 38px; border-radius: 8px; margin-bottom: 5px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
@@ -31,19 +31,25 @@
   </div>
 
   <div class="box">
-    <h3>၂။ စုံတွဲ နှင့် ဖိတ်ကြားစာ</h3>
+    <h3>၂။ စုံတွဲ၊ Calendar ရက်စွဲ/အချိန် နှင့် ဖိတ်ကြားစာ</h3>
     <label>Event ID (ဖုန်းတိုင်းမှာ တူညီသော ID သုံးပါ၊ ဥပမာ - my-wedding-01)</label>
     <input id="eventId" value="my-wedding-01" oninput="updateLinkPreview()" />
-    <label>သတို့သား နာမည်</label>
+
+    <label>သတို့သား နာမည် (မြန်မာ)</label>
     <input id="groom" />
-    <label>သတို့သမီး နာမည်</label>
+    <label>သတို့သမီး နာမည် (မြန်မာ)</label>
     <input id="bride" />
+
+    <label>Couple Names in English (Optional - ဥပမာ: Ko Aung & Ma Aye)</label>
+    <input id="coupleEn" placeholder="Ko Aung & Ma Aye" />
+
+    <label>မင်္ဂလာရက်စွဲ နှင့် အချိန် (Calendar မှ ရွေးပါ)</label>
+    <input id="eventDateTimePicker" type="datetime-local" />
+
     <label>ဖိတ်ကြားစာ (မြန်မာ)</label>
     <textarea id="inviteText" rows="2"></textarea>
     <label>English ဖိတ်ကြားစာ</label>
     <textarea id="inviteTextEn" rows="2"></textarea>
-    <label>ရက်စွဲ နှင့် အချိန်</label>
-    <input id="dateTime" />
   </div>
 
   <div class="box">
@@ -126,9 +132,10 @@
       themeId: 1,
       groom: "ကိုအောင်",
       bride: "မအေး",
+      coupleEn: "Ko Aung & Ma Aye",
+      eventIso: "2026-12-20T09:00",
       inviteText: "ကျွန်ုပ်တို့၏ မင်္ဂလာမော်ကွန်းပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်။",
       inviteTextEn: "We joyfully invite you to share in the celebration of our wedding.",
-      dateTime: "၂၀၂၆ ဒီဇင်ဘာ ၂၀ | 09:00 AM",
       coverPhoto: "",
       musicUrl: "",
       musicName: "",
@@ -152,6 +159,7 @@
       if (!isSupabaseReady()) return null;
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/wedding_events?event_id=eq.${encodeURIComponent(evId)}&select=data`, {
+          cache: "no-store",
           headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
         });
         const rows = await res.json();
@@ -196,9 +204,10 @@
       document.getElementById("eventId").value = currentEvent.eventId || "my-wedding-01";
       document.getElementById("groom").value = currentEvent.groom || "";
       document.getElementById("bride").value = currentEvent.bride || "";
+      document.getElementById("coupleEn").value = currentEvent.coupleEn || "";
+      document.getElementById("eventDateTimePicker").value = currentEvent.eventIso || "2026-12-20T09:00";
       document.getElementById("inviteText").value = currentEvent.inviteText || "";
       document.getElementById("inviteTextEn").value = currentEvent.inviteTextEn || "";
-      document.getElementById("dateTime").value = currentEvent.dateTime || "";
       document.getElementById("showSchedule").checked = Boolean(currentEvent.showSchedule);
       document.getElementById("scheduleText").value = (currentEvent.schedule || []).join("\n");
       document.getElementById("venueName").value = currentEvent.venueName || "";
@@ -282,9 +291,10 @@
         created: true,
         groom: document.getElementById("groom").value.trim(),
         bride: document.getElementById("bride").value.trim(),
+        coupleEn: document.getElementById("coupleEn").value.trim(),
+        eventIso: document.getElementById("eventDateTimePicker").value || "2026-12-20T09:00",
         inviteText: document.getElementById("inviteText").value.trim(),
         inviteTextEn: document.getElementById("inviteTextEn").value.trim(),
-        dateTime: document.getElementById("dateTime").value.trim(),
         coverPhoto,
         musicUrl,
         musicName,
@@ -302,7 +312,7 @@
       if (isSupabaseReady()) {
         try {
           await pushEventToSupabase(evId, currentEvent);
-          alert("Supabase Cloud ထဲသို့ သိမ်းဆည်းပြီးပါပြီ! အခြားဖုန်းများမှလည်း ဖွင့်ကြည့်နိုင်ပါပြီ။");
+          alert("Supabase Cloud ထဲသို့ သိမ်းဆည်းပြီးပါပြီ! Guest Side မှာ ချက်ချင်း ပြောင်းလဲသွားပါမည်။");
         } catch (err) {
           alert("Supabase တင်ရာတွင် Error ဖြစ်ပါသည်: " + err.message);
         }
@@ -316,7 +326,7 @@
     (async function init() {
       const sb = document.getElementById("statusBanner");
       if (isSupabaseReady()) {
-        sb.textContent = "Supabase Cloud ချိတ်ဆက်ထားပါသည် (အခြားဖုန်းများနှင့် Data မျှဝေနိုင်ပါသည်)";
+        sb.textContent = "Supabase Cloud ချိတ်ဆက်ထားပါသည် (Host ပြင်တိုင်း Guest Side ချက်ချင်း Sync ဖြစ်ပါမည်)";
         const remote = await fetchEventFromSupabase(currentEvent.eventId);
         if (remote) currentEvent = Object.assign({}, defaultEvent, remote);
       } else {
